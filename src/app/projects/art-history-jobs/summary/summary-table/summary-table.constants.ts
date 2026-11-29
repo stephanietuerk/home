@@ -28,7 +28,7 @@ export const tableHeaders: TableHeader[] = [
     },
   },
   {
-    display: '2025',
+    display: '2026',
     align: 'right',
     id: 'current',
     type: 'number',
