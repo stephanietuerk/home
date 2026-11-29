@@ -10,6 +10,7 @@ export class TableHeader {
   sort: TableSort;
   ariaLabeL?: string;
   classes?: string[];
+  cellClass?: (value: any) => string | null;
 }
 
 export class TableSort {

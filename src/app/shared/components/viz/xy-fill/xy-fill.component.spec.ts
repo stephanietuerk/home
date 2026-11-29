@@ -1,20 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
-import { XyBackgroundComponent } from './xy-background.component';
+import { XyFillComponent } from './xy-fill.component';
 
-describe('XyBackgroundComponent', () => {
-  let component: XyBackgroundComponent;
-  let fixture: ComponentFixture<XyBackgroundComponent>;
+describe('XyFillComponent', () => {
+  let component: XyFillComponent;
+  let fixture: ComponentFixture<XyFillComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [XyBackgroundComponent],
+      imports: [XyFillComponent],
       providers: [XyChartComponent],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(XyBackgroundComponent);
+    fixture = TestBed.createComponent(XyFillComponent);
     component = fixture.componentInstance;
   });
 

@@ -40,7 +40,7 @@ import {
   VicHtmlTooltipConfigBuilder,
   VicHtmlTooltipModule,
 } from '../../../../shared/components/viz/tooltips';
-import { VicXyBackgroundModule } from '../../../../shared/components/viz/xy-background';
+import { VicXyFillModule } from '../../../../shared/components/viz/xy-fill';
 import { JobDatum } from '../../art-history-data.model';
 import { ArtHistoryFieldsService } from '../../art-history-fields.service';
 import { artHistoryFormatSpecifications } from '../../art-history-jobs.constants';
@@ -69,7 +69,7 @@ interface ViewModel {
     CommonModule,
     VicChartModule,
     VicLinesModule,
-    VicXyBackgroundModule,
+    VicXyFillModule,
     VicXyAxisModule,
     VicHtmlTooltipModule,
   ],

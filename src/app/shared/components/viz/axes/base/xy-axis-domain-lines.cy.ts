@@ -12,7 +12,7 @@ import {
   ContinentPopulationNumYearData,
   ContinentPopulationNumYearDatum,
 } from '../../testing/data/continent-population-year-data';
-import { VicXyBackgroundModule } from '../../xy-background';
+import { VicXyFillModule } from '../../xy-fill';
 import { VicXOrdinalAxisConfigBuilder } from '../x-ordinal/x-ordinal-axis-builder';
 import { VicXOrdinalAxisConfig } from '../x-ordinal/x-ordinal-axis-config';
 import { VicXQuantitativeAxisConfigBuilder } from '../x-quantitative/x-quantitative-axis-builder';
@@ -36,7 +36,7 @@ const data = ContinentPopulationNumYearData;
   template: `
     <vic-xy-chart [config]="chartConfig">
       <ng-container svg-elements>
-        <svg:g vic-xy-background></svg:g>
+        <svg:g vic-xy-fill></svg:g>
         <svg:g
           vic-x-quantitative-axis
           [config]="xQuantitativeAxisConfig"
@@ -67,7 +67,7 @@ const linesImports = [
   VicChartModule,
   VicLinesModule,
   VicXyAxisModule,
-  VicXyBackgroundModule,
+  VicXyFillModule,
 ];
 
 function mountZeroAxisLinesComponent(
@@ -117,7 +117,7 @@ describe('Domain lines positioning, two quant dimensions', () => {
   it('should have visible x and y domains at the edges of the charts when data is all positive', () => {
     mountZeroAxisLinesComponent(data, xAxisConfig, yAxisConfig);
     cy.wait(axisTickTextWaitTime);
-    cy.get<SVGGElement>('.vic-xy-background').then((chartBackground) => {
+    cy.get<SVGGElement>('.vic-xy-fill').then((chartBackground) => {
       const chartRect = chartBackground[0].getBoundingClientRect();
       cy.get<SVGTextElement>('.vic-axis-x-quantitative .domain').then(
         (domain) => {
@@ -160,7 +160,7 @@ describe('Domain lines positioning, two quant dimensions', () => {
   template: `
     <vic-xy-chart [config]="chartConfig">
       <ng-container svg-elements>
-        <svg:g vic-xy-background></svg:g>
+        <svg:g vic-xy-fill></svg:g>
         <svg:g vic-primary-marks-bars [config]="barsConfig"></svg:g>
         <svg:g
           vic-x-quantitative-axis
@@ -188,7 +188,7 @@ const horizontalBarsImports = [
   VicChartModule,
   VicBarsModule,
   VicXyAxisModule,
-  VicXyBackgroundModule,
+  VicXyFillModule,
 ];
 
 function mountZeroAxisHorizontalBarsComponent(
@@ -240,7 +240,7 @@ describe('Domain lines positioning, one quant, one ordinal dimension - horizonta
   it('should have visible x domain at the bottom of the chart and no y domain when data is all positive', () => {
     mountZeroAxisHorizontalBarsComponent(dataForYear, xAxisConfig, yAxisConfig);
     cy.wait(axisTickTextWaitTime);
-    cy.get<SVGGElement>('.vic-xy-background').then((chartBackground) => {
+    cy.get<SVGGElement>('.vic-xy-fill').then((chartBackground) => {
       const chartRect = chartBackground[0].getBoundingClientRect();
       cy.get<SVGTextElement>('.vic-axis-x-quantitative .domain').then(
         (domain) => {
@@ -259,7 +259,7 @@ describe('Domain lines positioning, one quant, one ordinal dimension - horizonta
     }));
     mountZeroAxisHorizontalBarsComponent(dataForYear, xAxisConfig, yAxisConfig);
     cy.wait(axisTickTextWaitTime);
-    cy.get<SVGGElement>('.vic-xy-background').then((chartBackground) => {
+    cy.get<SVGGElement>('.vic-xy-fill').then((chartBackground) => {
       const chartRect = chartBackground[0].getBoundingClientRect();
       cy.get<SVGTextElement>('.vic-axis-x-quantitative .domain').then(
         (domain) => {
@@ -286,7 +286,7 @@ describe('Domain lines positioning, one quant, one ordinal dimension - horizonta
   template: `
     <vic-xy-chart [config]="chartConfig">
       <ng-container svg-elements>
-        <svg:g vic-xy-background></svg:g>
+        <svg:g vic-xy-fill></svg:g>
         <svg:g vic-x-ordinal-axis [config]="xOrdinalAxisConfig"></svg:g>
         <svg:g
           vic-y-quantitative-axis
@@ -314,7 +314,7 @@ const verticalBarsImports = [
   VicChartModule,
   VicBarsModule,
   VicXyAxisModule,
-  VicXyBackgroundModule,
+  VicXyFillModule,
 ];
 
 function mountZeroAxisVerticalBarsComponent(
@@ -367,7 +367,7 @@ describe('Domain lines positioning, one quant, one ordinal dimension - vertical 
     }));
     mountZeroAxisVerticalBarsComponent(dataForYear, xAxisConfig, yAxisConfig);
     cy.wait(axisTickTextWaitTime);
-    cy.get<SVGGElement>('.vic-xy-background').then((chartBackground) => {
+    cy.get<SVGGElement>('.vic-xy-fill').then((chartBackground) => {
       const chartRect = chartBackground[0].getBoundingClientRect();
       cy.get<SVGTextElement>('.vic-axis-y-quantitative .domain').then(
         (domain) => {

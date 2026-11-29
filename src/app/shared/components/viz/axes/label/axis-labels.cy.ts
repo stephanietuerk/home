@@ -19,7 +19,7 @@ import {
   ContinentPopulationNumYearData,
   ContinentPopulationNumYearDatum,
 } from '../../testing/data/continent-population-year-data';
-import { VicXyBackgroundModule } from '../../xy-background';
+import { VicXyFillModule } from '../../xy-fill';
 import { VicXQuantitativeAxisConfig } from '../x-quantitative/x-quantitative-axis-config';
 import { VicXyAxisModule } from '../xy-axis.module';
 import { VicYQuantitativeAxisConfig } from '../y-quantitative-axis/y-quantitative-axis-config';
@@ -39,7 +39,7 @@ const data = ContinentPopulationNumYearData;
   template: `
     <vic-xy-chart [config]="chartConfig">
       <ng-container svg-elements>
-        <svg:g vic-xy-background></svg:g>
+        <svg:g vic-xy-fill></svg:g>
         <svg:g
           vic-x-quantitative-axis
           [config]="xQuantitativeAxisConfig"
@@ -71,7 +71,7 @@ const imports = [
   VicChartModule,
   VicLinesModule,
   VicXyAxisModule,
-  VicXyBackgroundModule,
+  VicXyFillModule,
 ];
 
 function mountAxisLabelsComponent(
@@ -128,7 +128,7 @@ describe('It creates axis labels that are visible when default values are used',
       'have.text',
       'Population'
     );
-    cy.get<SVGGElement>('.vic-xy-background').then((chartBackground) => {
+    cy.get<SVGGElement>('.vic-xy-fill').then((chartBackground) => {
       const chartRect = chartBackground[0].getBBox();
       cy.get<SVGTextElement>('.vic-axis-x-quantitative .vic-axis-label').then(
         (xAxisLabel) => {
@@ -164,7 +164,7 @@ describe('It creates axis labels that correctly positioned when positions are st
     cy.wait(axisTickTextWaitTime);
   });
   it('should have visible x and y axis labels that are at the leading edge of axes', () => {
-    cy.get<SVGGElement>('.vic-xy-background').then(() => {
+    cy.get<SVGGElement>('.vic-xy-fill').then(() => {
       cy.get<SVGTextElement>('.vic-axis-x-quantitative .vic-axis-label').then(
         (xAxisLabel) => {
           const textRect = xAxisLabel[0].getBoundingClientRect();
@@ -195,7 +195,7 @@ describe('It creates axis labels that are correctly positioned when positions ar
     cy.wait(axisTickTextWaitTime);
   });
   it('should have visible x and y axis labels that are at the trailing edge of axes', () => {
-    cy.get<SVGGElement>('.vic-xy-background').then((chartBackground) => {
+    cy.get<SVGGElement>('.vic-xy-fill').then((chartBackground) => {
       const chartRect = chartBackground[0].getBoundingClientRect();
       cy.get<SVGTextElement>('.vic-axis-x-quantitative .vic-axis-label').then(
         (xAxisLabel) => {

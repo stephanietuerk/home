@@ -1,0 +1,14 @@
+@if (chart.scales$ | async; as scales) {
+  @if (scales.x && scales.y) {
+    @let rect = getRect(scales);
+    <svg:rect
+      class="vic-xy-fill"
+      [attr.x]="rect.x"
+      [attr.y]="rect.y"
+      [attr.width]="rect.width"
+      [attr.height]="rect.height"
+      [attr.fill]="color"
+      [style.mix-blend-mode]="mixBlendMode"
+    ></svg:rect>
+  }
+}

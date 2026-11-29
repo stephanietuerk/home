@@ -11,6 +11,7 @@
       [headers]="tableHeaders"
       [rows]="tableData"
       (activeSort)="handleTableSort($event)"
+      (hoveredRow)="summaryService.setHoveredField($event)"
     ></app-summary-table>
   </div>
 }

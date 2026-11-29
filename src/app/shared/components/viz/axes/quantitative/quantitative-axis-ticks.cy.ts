@@ -9,7 +9,7 @@ import { VicBarsConfigBuilder } from '../../bars/config/bars-builder';
 import { BarsOptions } from '../../bars/config/bars-options';
 import { ChartConfig, VicChartConfigBuilder } from '../../charts';
 import { VicChartModule } from '../../charts/chart.module';
-import { VicXyBackgroundModule } from '../../xy-background';
+import { VicXyFillModule } from '../../xy-fill';
 import { VicXQuantitativeAxisConfigBuilder } from '../x-quantitative/x-quantitative-axis-builder';
 import { VicXQuantitativeAxisConfig } from '../x-quantitative/x-quantitative-axis-config';
 import { VicXyAxisModule } from '../xy-axis.module';
@@ -25,7 +25,7 @@ const tickTextSelector = '.vic-axis-x-quantitative .tick text';
   template: `
     <vic-xy-chart [config]="chartConfig">
       <ng-container svg-elements>
-        <svg:g vic-xy-background></svg:g>
+        <svg:g vic-xy-fill></svg:g>
         <svg:g
           vic-x-quantitative-axis
           [config]="xQuantitativeAxisConfig"
@@ -62,7 +62,7 @@ describe('it correctly sets ticks', () => {
     VicChartModule,
     VicBarsModule,
     VicXyAxisModule,
-    VicXyBackgroundModule,
+    VicXyFillModule,
   ];
   beforeEach(() => {
     axisConfig = new VicXQuantitativeAxisConfigBuilder()
@@ -161,7 +161,7 @@ describe('integer formatted ticks', () => {
     VicChartModule,
     VicBarsModule,
     VicXyAxisModule,
-    VicXyBackgroundModule,
+    VicXyFillModule,
   ];
   beforeEach(() => {
     barsConfig = new VicBarsConfigBuilder<
@@ -328,7 +328,7 @@ describe('float formatted ticks', () => {
     VicChartModule,
     VicBarsModule,
     VicXyAxisModule,
-    VicXyBackgroundModule,
+    VicXyFillModule,
   ];
   beforeEach(() => {
     barsConfig = new VicBarsConfigBuilder<
@@ -508,7 +508,7 @@ describe('percent formatted ticks', () => {
     VicChartModule,
     VicBarsModule,
     VicXyAxisModule,
-    VicXyBackgroundModule,
+    VicXyFillModule,
   ];
   beforeEach(() => {
     barsConfig = new VicBarsConfigBuilder<
@@ -673,7 +673,7 @@ describe('grid lines', () => {
     VicChartModule,
     VicBarsModule,
     VicXyAxisModule,
-    VicXyBackgroundModule,
+    VicXyFillModule,
   ];
   beforeEach(() => {
     barsConfig = new VicBarsConfigBuilder<
@@ -703,7 +703,7 @@ describe('grid lines', () => {
       },
     });
     cy.wait(axisTickTextWaitTime);
-    cy.get('.vic-xy-background')
+    cy.get('.vic-xy-fill')
       .invoke('height')
       .then((backgroundHeight) => {
         cy.get('.vic-grid-line line').each(($line) => {

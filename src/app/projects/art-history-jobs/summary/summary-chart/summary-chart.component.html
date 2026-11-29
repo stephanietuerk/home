@@ -1,7 +1,28 @@
 @if (vm$ | async; as vm) {
   <vic-xy-chart [config]="vm.chartConfig" class="summary-chart-stacked-area">
+    <ng-container svg-defs>
+      <!-- Sparse diagonal hatching marks the in-progress year while letting
+           each field's color show through -->
+      <svg:pattern
+        [attr.id]="inProgressPatternId"
+        patternUnits="userSpaceOnUse"
+        width="6"
+        height="6"
+        patternTransform="rotate(45)"
+      >
+        <svg:line
+          x1="0"
+          y1="0"
+          x2="0"
+          y2="6"
+          stroke="white"
+          stroke-width="3"
+          stroke-opacity="0.75"
+        ></svg:line>
+      </svg:pattern>
+    </ng-container>
     <ng-container svg-elements>
-      <svg:g vic-xy-background></svg:g>
+      <svg:g vic-xy-fill></svg:g>
       <svg:g
         vic-primary-marks-stacked-area
         [config]="vm.dataConfig"
@@ -13,6 +34,12 @@
           [template]="htmlTooltip"
         ></vic-html-tooltip>
       </svg:g>
+      <!-- Drawn over the stacked areas to hatch the in-progress year -->
+      <svg:g
+        vic-xy-fill
+        [xRange]="vm.inProgressRange"
+        [color]="inProgressColor"
+      ></svg:g>
       <svg:g>
         <line
           *ngIf="tooltipData$ | async as tooltipData"
@@ -44,14 +71,21 @@
           <p class="tooltip-label x">{{ tooltipData.data[0].values.x }}</p>
           <p
             ><span class="total-label">total:</span>
-            {{ tooltipData | appGetTotalFromData: 'count' }}.0</p
+            <span class="total-value"
+              >{{ tooltipData | appGetTotalFromData: 'count' }}.0</span
+            ></p
           >
         </div>
         @for (datum of tooltipData.data; track $index) {
           <div class="tooltip-field-value-row">
-            <p class="tooltip-label category" [style.color]="datum.color">{{
-              datum.values.color
-            }}</p>
+            <p class="tooltip-label category">
+              <span
+                class="color-swatch"
+                aria-hidden="true"
+                [style.background-color]="datum.color"
+              ></span>
+              <span class="field-name">{{ datum.values.color }}</span>
+            </p>
             <div class="values-container">
               <p class="tooltip-label y">{{ datum.values.y }}</p>
             </div>

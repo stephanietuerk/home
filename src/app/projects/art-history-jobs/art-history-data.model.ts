@@ -18,6 +18,7 @@ export interface JobTableDatum {
   [JobProperty.field]: string;
   avg: number;
   current: number;
+  change: number | null;
 }
 
 export interface LineDef {

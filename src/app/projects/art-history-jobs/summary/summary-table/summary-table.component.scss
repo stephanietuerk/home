@@ -22,6 +22,7 @@
       text-transform: uppercase;
       letter-spacing: 0.1rem;
       font-size: 0.7rem;
+      white-space: nowrap;
       display: flex;
       align-items: center;
 
@@ -57,30 +58,64 @@
   }
 
   .body {
+    .data.row:hover {
+      background-color: colors.$neutral-97;
+    }
+
     .cell.data {
       @include label-xs-prominent;
       font-size: 0.85rem;
       line-height: 1.2;
       padding: grid(2) grid(2) 6px grid(2);
-      color: var(--color);
+      color: colors.$text;
       border-bottom: 1px solid colors.$alt-neutral-88;
 
+      &.row-header {
+        @include font-sans-regular;
+      }
+
+      .field-label {
+        display: flex;
+        align-items: flex-start;
+        gap: grid(2);
+      }
+
+      .color-swatch {
+        --swatch-size: 0.75rem;
+        border-radius: grid(0.5);
+        flex-shrink: 0;
+        width: var(--swatch-size);
+        height: var(--swatch-size);
+        margin-top: calc((1lh - var(--swatch-size)) / 2);
+        background-color: var(--color);
+      }
+
+      &.positive {
+        color: #1a7f37;
+      }
+
+      &.negative {
+        color: #c62828;
+      }
+
       &.right {
-        @include font-sans-medium;
-        font-size: 0.95rem;
+        @include font-mono-standard-medium;
+        font-size: 0.85rem;
         line-height: 1;
         text-align: right;
       }
     }
   }
 
+  // A little padding on the outer edges so the hovered-row background extends
+  // past the content. Headers get the same padding so columns stay aligned.
   .header.row .header.cell,
   .data.row .data.cell {
     &:first-child {
-      padding-left: 0;
+      padding-left: grid(1.5);
     }
     &:last-child {
-      padding-right: 0;
+      padding-right: grid(1.5);
     }
   }
 }

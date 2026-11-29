@@ -1,7 +1,14 @@
 import { Injectable } from '@angular/core';
 import { max } from 'd3';
 import { cloneDeep } from 'lodash-es';
-import { BehaviorSubject, combineLatest, filter, map, Observable } from 'rxjs';
+import {
+  BehaviorSubject,
+  combineLatest,
+  distinctUntilChanged,
+  filter,
+  map,
+  Observable,
+} from 'rxjs';
 import { Sort } from '../../../core/enums/sort.enum';
 import { SortUtils } from '../../../core/utilities/sort.utils';
 import { TableHeader } from '../../../shared/components/table/table.model';
@@ -20,6 +27,8 @@ export class ArtHistorySummaryService {
   private activeSort = new BehaviorSubject<ActiveTableSort>(null);
   activeSort$ = this.activeSort.asObservable();
   private orderedFields = new BehaviorSubject<string[]>(null);
+  private hoveredField = new BehaviorSubject<string | null>(null);
+  hoveredField$ = this.hoveredField.asObservable().pipe(distinctUntilChanged());
   orderedFields$ = this.orderedFields.asObservable();
   tableHeaders: TableHeader[] = tableHeaders;
 
@@ -56,22 +65,29 @@ export class ArtHistorySummaryService {
   }
 
   getTableData(data: JobDatum[]): JobTableDatum[] {
-    const currentYear = max(data.map((x) => x.year.getUTCFullYear()));
+    // The most recent year in the data is the job cycle still in progress, so
+    // the table only uses complete years: the average covers complete years
+    // and the year column shows the last complete year.
+    const lastFullYear = max(data.map((x) => x.year.getUTCFullYear())) - 1;
     const filteredData = data.filter(
-      (x) => x.tenure === 'All' && x.rank[0] === 'All'
+      (x) =>
+        x.tenure === 'All' &&
+        x.rank[0] === 'All' &&
+        x.year.getUTCFullYear() <= lastFullYear
     );
     const fields = cloneDeep(artHistoryFields).map((x) => x.name.full);
     const tableData = fields.map((field) => {
       const fieldData = filteredData.filter((x) => x.field === field);
       const avg =
         fieldData.reduce((acc, cur) => acc + cur.count, 0) / fieldData.length;
-      const currentValue = fieldData.find(
-        (x) => x.year.getUTCFullYear() === currentYear
+      const lastFullYearValue = fieldData.find(
+        (x) => x.year.getUTCFullYear() === lastFullYear
       ).count;
       return {
         field,
         avg,
-        current: currentValue,
+        current: lastFullYearValue,
+        change: avg ? (lastFullYearValue - avg) / avg : null,
       };
     });
     return tableData;
@@ -104,6 +120,10 @@ export class ArtHistorySummaryService {
 
   setActiveSort(activeSort: ActiveTableSort): void {
     this.activeSort.next(activeSort);
+  }
+
+  setHoveredField(field: string | null): void {
+    this.hoveredField.next(field);
   }
 
   setOrderedFields(orderedFields: string[]): void {

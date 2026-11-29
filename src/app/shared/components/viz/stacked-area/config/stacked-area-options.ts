@@ -21,7 +21,7 @@ export interface StackedAreaOptions<Datum, CategoricalDomain extends DataValue>
     series: Series<
       [ContinuousValue, InternMap<CategoricalDomain, number>],
       CategoricalDomain
-    >,
+    >[],
     order: number[]
   ) => void;
   x: DateChartPositionDimension<Datum> | NumberChartPositionDimension<Datum>;

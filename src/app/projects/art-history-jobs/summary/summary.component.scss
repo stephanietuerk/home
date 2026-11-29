@@ -23,6 +23,7 @@
 .charts-container {
   display: flex;
   justify-content: center;
+  align-items: flex-end;
   padding-top: grid(4);
   gap: grid(14);
 
@@ -38,6 +39,7 @@
     .chart-component {
       width: 100%;
       padding-right: grid(6);
+      margin-bottom: 0;
     }
   }
 }
@@ -49,11 +51,12 @@
   flex-shrink: 1;
   flex-grow: 1;
   min-width: 0;
-  position: relative;
-  top: grid(4);
+  // Pull the chart down by its bottom margin so the x-axis line, not the
+  // bottom of the tick labels, lines up with the bottom of the table.
+  margin-bottom: calc(-1 * var(--chart-margin-bottom, 0px));
 }
 
 .table-component {
-  flex-basis: 380px;
+  flex-basis: 440px;
   flex-shrink: 0;
 }

@@ -1,0 +1,4 @@
+.vic-xy-fill {
+  // Fills are decoration; let pointer events reach the chart and its marks.
+  pointer-events: none;
+}
