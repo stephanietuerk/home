@@ -124,12 +124,12 @@ export class SummaryChartComponent implements OnInit {
     this.vm$ = combineLatest([
       this.summaryService.jobsData$,
       this.summaryService.sortedTableData$,
-      this.summaryService.hoveredField$,
+      this.summaryService.displayedField$,
     ]).pipe(
-      map(([data, sortedTableData, hoveredField]) => {
+      map(([data, sortedTableData, displayedField]) => {
         const chartData = this.getChartData(data);
         const chartSort = this.getChartSort(sortedTableData);
-        return this.getViewModel(chartData, chartSort, hoveredField);
+        return this.getViewModel(chartData, chartSort, displayedField);
       })
     );
   }
@@ -209,10 +209,10 @@ export class SummaryChartComponent implements OnInit {
   getViewModel(
     data: JobDatum[],
     chartSort: ChartSort,
-    hoveredField: string | null
+    displayedField: string | null
   ): ViewModel {
-    const visibleFields = hoveredField
-      ? [hoveredField]
+    const visibleFields = displayedField
+      ? [displayedField]
       : chartSort.categoryOrder;
 
     const chartConfig = this.chart
@@ -260,7 +260,7 @@ export class SummaryChartComponent implements OnInit {
           .domain(visibleFields)
           .scale((d) => this.fieldsService.getColorForField(d))
       )
-      .stackOrder(hoveredField ? null : chartSort.function)
+      .stackOrder(displayedField ? null : chartSort.function)
       .categoricalOrder(visibleFields)
       .getConfig();
 
@@ -293,7 +293,7 @@ export class SummaryChartComponent implements OnInit {
           return null;
         }
         return position
-          .offsetX(data.positionX - 340 / 2)
+          .offsetX(data.positionX)
           .offsetY(this.margin.top);
       })
       .show(!!data)

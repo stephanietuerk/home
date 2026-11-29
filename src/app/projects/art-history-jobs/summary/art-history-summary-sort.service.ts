@@ -40,6 +40,14 @@ export class ArtHistorySummaryService {
   yearInfo$: Observable<SummaryYearInfo>;
   selectedComparisonYear$: Observable<number>;
   hoveredField$ = this.hoveredField.asObservable().pipe(distinctUntilChanged());
+  // A field the user clicked to keep the chart on, until they clear it.
+  private pinnedField = new BehaviorSubject<string | null>(null);
+  pinnedField$ = this.pinnedField.asObservable().pipe(distinctUntilChanged());
+  /** The field the chart shows on its own: a hovered row previews over a pinned one. */
+  displayedField$ = combineLatest([this.hoveredField$, this.pinnedField$]).pipe(
+    map(([hovered, pinned]) => hovered ?? pinned),
+    distinctUntilChanged()
+  );
   orderedFields$ = this.orderedFields.asObservable();
   tableHeaders: TableHeader[] = tableHeaders;
 
@@ -157,6 +165,14 @@ export class ArtHistorySummaryService {
 
   setComparisonYear(year: number): void {
     this.comparisonYear.next(year);
+  }
+
+  togglePinnedField(field: string): void {
+    this.pinnedField.next(this.pinnedField.value === field ? null : field);
+  }
+
+  clearPinnedField(): void {
+    this.pinnedField.next(null);
   }
 
   setHoveredField(field: string | null): void {

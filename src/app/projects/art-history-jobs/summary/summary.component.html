@@ -1,7 +1,8 @@
 <p class="description">
   Hover over the chart to see counts of jobs by fields for individual years.
   Fractions of jobs within a year reflect assignment of some jobs to more than
-  one field.
+  one field. Hover over a field in the table to see it on its own in the chart;
+  click to keep it there.
 </p>
 @if (summaryService.yearInfo$ | async; as yearInfo) {
   <p class="description">
@@ -55,6 +56,20 @@
             {{ formatCycle(yearInfo.inProgressYear) }} is in progress (data
             through {{ lastScrapeDate }})
           </p>
+          <!-- Always rendered (hidden when nothing is frozen) so the chart
+               and table don't shift when a field is frozen -->
+          @let pinnedField = summaryService.pinnedField$ | async;
+          <p class="data-note-line pinned-note" [class.is-hidden]="!pinnedField">
+            Showing only
+            <span class="pinned-note-field">{{ pinnedField }}</span>
+            <button
+              type="button"
+              class="show-all-button"
+              (click)="summaryService.clearPinnedField()"
+            >
+              Show all fields
+            </button>
+          </p>
         </div>
         @if (summaryService.selectedComparisonYear$ | async; as comparisonYear) {
           <div class="comparison-year">
@@ -81,6 +96,8 @@
         [rows]="tableData"
         (activeSort)="handleTableSort($event)"
         (hoveredRow)="summaryService.setHoveredField($event)"
+        [pinnedField]="summaryService.pinnedField$ | async"
+        (rowClick)="summaryService.togglePinnedField($event)"
       ></app-summary-table>
     </div>
   </div>

@@ -58,8 +58,18 @@
   }
 
   .body {
-    .data.row:hover {
-      background-color: colors.$neutral-97;
+    .data.row {
+      cursor: pointer;
+
+      &:hover {
+        background-color: colors.$neutral-97;
+      }
+
+      // The row the chart is frozen on: a light tint of the field's color
+      &.pinned,
+      &.pinned:hover {
+        background-color: color-mix(in srgb, var(--color) 16%, white);
+      }
     }
 
     .cell.data {
@@ -75,7 +85,29 @@
       }
 
       .field-label {
+        // Reset button styles so the field name looks like plain text
+        appearance: none;
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        font: inherit;
+        color: inherit;
+        text-align: left;
+        cursor: inherit;
         display: flex;
+
+        // Focus ring for keyboard users only, not after a mouse click
+        &:focus:not(:focus-visible) {
+          outline: none;
+        }
+
+        &:focus-visible {
+          outline: 2px solid colors.$highlight-default;
+          outline-offset: 2px;
+          border-radius: 2px;
+        }
+
         align-items: flex-start;
         gap: grid(2);
       }

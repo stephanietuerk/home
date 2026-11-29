@@ -10,6 +10,13 @@
   pointer-events: none;
 }
 
+// The overlay pane's left edge sits at the hovered x; shifting the tooltip
+// back by half its own width centers it (and its dashed line) on that x,
+// however wide the tooltip is.
+.summary-chart-tooltip:not(.cdk-overlay-pane) {
+  transform: translateX(-50%);
+}
+
 .summary-chart-tooltip {
   pointer-events: none;
   display: flex;
@@ -50,6 +57,7 @@
   .year-row {
     display: flex;
     justify-content: space-between;
+    gap: grid(6);
     border-bottom: 1px solid colors.$text;
   }
 

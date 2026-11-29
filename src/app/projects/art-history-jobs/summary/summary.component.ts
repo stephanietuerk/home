@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import {
   TableHeader,
@@ -68,6 +68,11 @@ export class SummaryComponent implements OnInit {
         )
       )
     );
+  }
+
+  @HostListener('document:keydown.escape')
+  clearPinnedField(): void {
+    this.summaryService.clearPinnedField();
   }
 
   /** e.g. 2025 -> "2025–26" */
