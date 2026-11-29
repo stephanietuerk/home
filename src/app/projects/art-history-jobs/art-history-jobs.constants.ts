@@ -35,5 +35,5 @@ export const artHistoryFormatSpecifications: ArtHistoryFormatSpecifications = {
   },
 };
 
-export const currentDataYears = [2011, 2025];
-export const lastScrapeDate = 'November 21, 2026';
+export const currentDataYears = [2011, 2026];
+export const lastScrapeDate = 'November 27, 2026';
