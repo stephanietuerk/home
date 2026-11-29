@@ -11,7 +11,6 @@ import { VicStackedAreaModule } from '../../../shared/components/viz/stacked-are
 import { VicHtmlTooltipModule } from '../../../shared/components/viz/tooltips/html-tooltip/html-tooltip.module';
 import { VicXyFillModule } from '../../../shared/components/viz/xy-fill/xy-fill.module';
 import { JobTableDatum } from '../art-history-data.model';
-import { lastScrapeDate } from '../art-history-jobs.constants';
 import { ArtHistorySummaryService } from './art-history-summary-sort.service';
 import { ComparisonYearSliderComponent } from './comparison-year-slider/comparison-year-slider.component';
 import { SummaryChartComponent } from './summary-chart/summary-chart.component';
@@ -45,7 +44,6 @@ type SortFunction = (series: any) => number[];
 export class SummaryComponent implements OnInit {
   public tableData$: Observable<JobTableDatum[]>;
   tableHeaders$: Observable<TableHeader[]>;
-  lastScrapeDate = lastScrapeDate;
 
   constructor(protected summaryService: ArtHistorySummaryService) {}
 
@@ -73,11 +71,6 @@ export class SummaryComponent implements OnInit {
   @HostListener('document:keydown.escape')
   clearPinnedField(): void {
     this.summaryService.clearPinnedField();
-  }
-
-  /** e.g. 2025 -> "2025–26" */
-  formatCycle(year: number): string {
-    return `${year}\u2013${String(year + 1).slice(-2)}`;
   }
 
   handleTableSort(activeSort: { id: string; sort: TableSort }): void {

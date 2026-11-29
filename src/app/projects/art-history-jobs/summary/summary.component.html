@@ -1,15 +1,12 @@
 <p class="description">
   Hover over the chart to see counts of jobs by fields for individual years.
-  Fractions of jobs within a year reflect assignment of some jobs to more than
-  one field. Hover over a field in the table to see it on its own in the chart;
-  click to keep it there.
+  Hover over a field in the table to see it on its own in the chart; click to
+  keep it there.
 </p>
-@if (summaryService.yearInfo$ | async; as yearInfo) {
-  <p class="description">
-    Years refer to when jobs were posted: {{ yearInfo.lastCompleteYear }} jobs
-    are for positions starting in fall {{ yearInfo.lastCompleteYear + 1 }}.
-  </p>
-}
+<p class="description">
+  Fractions of jobs within a year reflect assignment of some jobs to more than
+  one field.
+</p>
 @if (summaryService.sortedTableData$ | async; as tableData) {
   <div class="summary-layout">
     @if (summaryService.yearInfo$ | async; as yearInfo) {
@@ -53,8 +50,7 @@
                 fill="url(#summary-note-in-progress-hatch)"
               ></rect>
             </svg>
-            {{ formatCycle(yearInfo.inProgressYear) }} is in progress (data
-            through {{ lastScrapeDate }})
+            Data for {{ yearInfo.inProgressYear }} are not yet complete
           </p>
           <!-- Always rendered (hidden when nothing is frozen) so the chart
                and table don't shift when a field is frozen -->
