@@ -25,7 +25,7 @@ export interface YearsSelection {
   templateUrl: './years-selection.component.html',
   styleUrls: [
     '../../../styles/art-history-jobs.scss',
-    './years-selection.component.scss',
+    '../../../styles/noui-art-history.scss',
   ],
   encapsulation: ViewEncapsulation.None,
   viewProviders: [

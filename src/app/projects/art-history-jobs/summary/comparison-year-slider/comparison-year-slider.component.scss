@@ -1,0 +1,11 @@
+@use 'functions' as *;
+
+app-comparison-year-slider {
+  display: block;
+}
+
+// The shared slider styles add generous vertical margin for the Explore
+// section; the summary controls row needs it tighter.
+.noUi-art-history.noUi-comparison-year.noUi-target {
+  margin: grid(6) grid(2) grid(2) grid(2);
+}
