@@ -292,9 +292,7 @@ export class SummaryChartComponent implements OnInit {
         if (!data) {
           return null;
         }
-        return position
-          .offsetX(data.positionX)
-          .offsetY(this.margin.top);
+        return position.offsetX(data.positionX).offsetY(this.margin.top);
       })
       .show(!!data)
       .getConfig();

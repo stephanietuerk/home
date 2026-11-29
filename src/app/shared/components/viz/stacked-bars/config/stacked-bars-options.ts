@@ -6,7 +6,7 @@ export interface StackedBarsOptions<Datum, TOrdinalValue extends DataValue>
   extends BarsOptions<Datum, TOrdinalValue> {
   stackOffset: (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    series: Series<any, any>,
+    series: Series<any, any>[],
     order: Iterable<number>
   ) => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

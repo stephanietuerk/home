@@ -6,8 +6,7 @@ import { OrdinalVisualValueDimension } from '../../data-dimensions/ordinal/ordin
 import { DataMarksOptions } from '../../marks/config/marks-options';
 
 export interface StackedAreaOptions<Datum, CategoricalDomain extends DataValue>
-  extends DataMarksOptions<Datum>,
-    DataMarksOptions<Datum> {
+  extends DataMarksOptions<Datum>, DataMarksOptions<Datum> {
   color: OrdinalVisualValueDimension<Datum, CategoricalDomain, string>;
   categoricalOrder: CategoricalDomain[];
   curve: CurveFactory;
