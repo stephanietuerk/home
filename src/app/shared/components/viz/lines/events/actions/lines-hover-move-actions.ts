@@ -15,8 +15,7 @@ import { LinesHoverMoveDirective } from '../lines-hover-move.directive';
 export class LinesHoverMoveDefaultLinesStyles<
   Datum,
   TLinesComponent extends LinesComponent<Datum> = LinesComponent<Datum>,
-> implements HoverMoveAction<LinesHoverMoveDirective<Datum, TLinesComponent>>
-{
+> implements HoverMoveAction<LinesHoverMoveDirective<Datum, TLinesComponent>> {
   onStart(directive: LinesHoverMoveDirective<Datum, TLinesComponent>): void {
     directive.lines.lineGroups
       .filter(
@@ -57,8 +56,7 @@ export class LinesHoverMoveDefaultLinesStyles<
 export class LinesHoverMoveDefaultMarkersStyles<
   Datum,
   TLinesComponent extends LinesComponent<Datum> = LinesComponent<Datum>,
-> implements HoverMoveAction<LinesHoverMoveDirective<Datum, TLinesComponent>>
-{
+> implements HoverMoveAction<LinesHoverMoveDirective<Datum, TLinesComponent>> {
   onStart(directive: LinesHoverMoveDirective<Datum, TLinesComponent>): void {
     directive.lines.lineGroups
       .filter(
@@ -111,8 +109,7 @@ export class LinesHoverMoveDefaultMarkersStyles<
 export class LinesHoverMoveDefaultStyles<
   Datum,
   TLinesComponent extends LinesComponent<Datum> = LinesComponent<Datum>,
-> implements HoverMoveAction<LinesHoverMoveDirective<Datum, TLinesComponent>>
-{
+> implements HoverMoveAction<LinesHoverMoveDirective<Datum, TLinesComponent>> {
   linesStyles: HoverMoveAction<LinesHoverMoveDirective<Datum, TLinesComponent>>;
   markersStyles: HoverMoveAction<
     LinesHoverMoveDirective<Datum, TLinesComponent>
@@ -141,8 +138,7 @@ export class LinesHoverMoveDefaultStyles<
 export class LinesHoverMoveEmitTooltipData<
   Datum,
   TLinesComponent extends LinesComponent<Datum> = LinesComponent<Datum>,
-> implements HoverMoveAction<LinesHoverMoveDirective<Datum, TLinesComponent>>
-{
+> implements HoverMoveAction<LinesHoverMoveDirective<Datum, TLinesComponent>> {
   onStart(directive: LinesHoverMoveDirective<Datum, TLinesComponent>): void {
     const tooltipData = directive.getEventOutput();
     directive.eventOutput.emit(tooltipData);

@@ -5,8 +5,7 @@ import { LinesClickDirective } from '../lines-click.directive';
 export class LinesClickEmitTooltipDataPauseHoverMoveActions<
   Datum,
   ExtendedLinesComponent extends LinesComponent<Datum> = LinesComponent<Datum>,
-> implements EventAction<LinesClickDirective<Datum, ExtendedLinesComponent>>
-{
+> implements EventAction<LinesClickDirective<Datum, ExtendedLinesComponent>> {
   onStart(directive: LinesClickDirective<Datum, ExtendedLinesComponent>) {
     const outputData = directive.getOutputData();
     directive.preventHoverActions();

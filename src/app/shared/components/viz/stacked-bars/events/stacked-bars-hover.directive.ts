@@ -21,10 +21,8 @@ import {
 export class StackedBarsHoverDirective<
   Datum,
   TOrdinalValue extends DataValue,
-  TStackedBarsComponent extends StackedBarsComponent<
-    Datum,
-    TOrdinalValue
-  > = StackedBarsComponent<Datum, TOrdinalValue>,
+  TStackedBarsComponent extends StackedBarsComponent<Datum, TOrdinalValue> =
+    StackedBarsComponent<Datum, TOrdinalValue>,
 > extends HoverDirective {
   // eslint-disable-next-line @angular-eslint/no-input-rename
   @Input('vicStackedBarsHoverActions') actions: EventAction<

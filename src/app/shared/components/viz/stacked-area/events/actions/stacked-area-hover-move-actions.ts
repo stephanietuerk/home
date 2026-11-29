@@ -6,19 +6,11 @@ import { StackedAreaHoverMoveDirective } from '../stacked-area-hover-move.direct
 export class StackedAreaHoverMoveEmitTooltipData<
   Datum,
   TCategoricalValue extends DataValue,
-  TStackedAreaComponent extends StackedAreaComponent<
-    Datum,
-    TCategoricalValue
-  > = StackedAreaComponent<Datum, TCategoricalValue>,
-> implements
-    HoverMoveAction<
-      StackedAreaHoverMoveDirective<
-        Datum,
-        TCategoricalValue,
-        TStackedAreaComponent
-      >
-    >
-{
+  TStackedAreaComponent extends StackedAreaComponent<Datum, TCategoricalValue> =
+    StackedAreaComponent<Datum, TCategoricalValue>,
+> implements HoverMoveAction<
+  StackedAreaHoverMoveDirective<Datum, TCategoricalValue, TStackedAreaComponent>
+> {
   onStart(
     directive: StackedAreaHoverMoveDirective<
       Datum,

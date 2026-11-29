@@ -5,8 +5,7 @@ import { DotsHoverMoveDirective } from '../dots-hover-move.directive';
 export class DotsHoverMoveDefaultStyles<
   Datum,
   TDotsComponent extends DotsComponent<Datum> = DotsComponent<Datum>,
-> implements HoverMoveAction<DotsHoverMoveDirective<Datum, TDotsComponent>>
-{
+> implements HoverMoveAction<DotsHoverMoveDirective<Datum, TDotsComponent>> {
   onStart(directive: DotsHoverMoveDirective<Datum, TDotsComponent>): void {
     directive.dots.dotGroups
       .filter((d) => d.index !== directive.dotDatum.index)
@@ -30,8 +29,7 @@ export class DotsHoverMoveDefaultStyles<
 export class DotsHoverMoveEmitTooltipData<
   Datum,
   TDotsComponent extends DotsComponent<Datum> = DotsComponent<Datum>,
-> implements HoverMoveAction<DotsHoverMoveDirective<Datum, TDotsComponent>>
-{
+> implements HoverMoveAction<DotsHoverMoveDirective<Datum, TDotsComponent>> {
   onStart(directive: DotsHoverMoveDirective<Datum, TDotsComponent>): void {
     const tooltipData = directive.getEventOutput();
     directive.eventOutput.emit(tooltipData);

@@ -10,9 +10,9 @@ export class BarsHoverShowLabels<
     Datum,
     TOrdinalValue
   >,
-> implements
-    EventAction<BarsHoverDirective<Datum, TOrdinalValue, TBarsComponent>>
-{
+> implements EventAction<
+  BarsHoverDirective<Datum, TOrdinalValue, TBarsComponent>
+> {
   onStart(
     directive: BarsHoverDirective<Datum, TOrdinalValue, TBarsComponent>
   ): void {
@@ -32,9 +32,10 @@ export class BarsHoverShowLabels<
   }
 }
 
-export class BarsHoverEmitTooltipData<Datum, TOrdinalValue extends DataValue>
-  implements EventAction<BarsHoverDirective<Datum, TOrdinalValue>>
-{
+export class BarsHoverEmitTooltipData<
+  Datum,
+  TOrdinalValue extends DataValue,
+> implements EventAction<BarsHoverDirective<Datum, TOrdinalValue>> {
   onStart(directive: BarsHoverDirective<Datum, TOrdinalValue>): void {
     const tooltipData = directive.getEventOutput();
     directive.eventOutput.emit(tooltipData);

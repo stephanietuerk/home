@@ -7,10 +7,8 @@ import { StackedBarsInputEventDirective } from './stacked-bars-input-event.direc
 export type StackedBarsEventDirective<
   Datum,
   TOrdinalValue extends DataValue,
-  TStackedBarsComponent extends StackedBarsComponent<
-    Datum,
-    TOrdinalValue
-  > = StackedBarsComponent<Datum, TOrdinalValue>,
+  TStackedBarsComponent extends StackedBarsComponent<Datum, TOrdinalValue> =
+    StackedBarsComponent<Datum, TOrdinalValue>,
 > =
   | StackedBarsHoverDirective<Datum, TOrdinalValue, TStackedBarsComponent>
   | StackedBarsHoverMoveDirective<Datum, TOrdinalValue, TStackedBarsComponent>

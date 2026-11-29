@@ -21,10 +21,8 @@ import {
 export class StackedBarsHoverMoveDirective<
   Datum,
   TOrdinalValue extends DataValue,
-  TStackedBarsComponent extends StackedBarsComponent<
-    Datum,
-    TOrdinalValue
-  > = StackedBarsComponent<Datum, TOrdinalValue>,
+  TStackedBarsComponent extends StackedBarsComponent<Datum, TOrdinalValue> =
+    StackedBarsComponent<Datum, TOrdinalValue>,
 > extends HoverMoveDirective {
   @Input('vicStackedBarsHoverMoveActions')
   actions: HoverMoveAction<

@@ -21,10 +21,8 @@ import { STACKED_BARS, StackedBarsComponent } from '../stacked-bars.component';
 export class StackedBarsInputEventDirective<
   Datum,
   TOrdinalValue extends DataValue,
-  TStackedBarsComponent extends StackedBarsComponent<
-    Datum,
-    TOrdinalValue
-  > = StackedBarsComponent<Datum, TOrdinalValue>,
+  TStackedBarsComponent extends StackedBarsComponent<Datum, TOrdinalValue> =
+    StackedBarsComponent<Datum, TOrdinalValue>,
 > extends InputEventDirective {
   // eslint-disable-next-line @angular-eslint/no-input-rename
   @Input('vicStackedBarsInputEventActions')

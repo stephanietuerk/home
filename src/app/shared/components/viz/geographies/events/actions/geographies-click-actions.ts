@@ -7,16 +7,11 @@ export class GeographiesClickEmitTooltipDataPauseHoverMoveActions<
   Datum,
   TProperties,
   TGeometry extends Geometry = MultiPolygon | Polygon,
-  TComponent extends GeographiesComponent<
-    Datum,
-    TProperties,
-    TGeometry
-  > = GeographiesComponent<Datum, TProperties, TGeometry>,
-> implements
-    EventAction<
-      GeographiesClickDirective<Datum, TProperties, TGeometry, TComponent>
-    >
-{
+  TComponent extends GeographiesComponent<Datum, TProperties, TGeometry> =
+    GeographiesComponent<Datum, TProperties, TGeometry>,
+> implements EventAction<
+  GeographiesClickDirective<Datum, TProperties, TGeometry, TComponent>
+> {
   onStart(
     directive: GeographiesClickDirective<
       Datum,

@@ -59,9 +59,9 @@ export const APP_ROUTES: Routes = [
         path: federalDataPlatformId,
         data: { project: PROJECTS.find((p) => p.id === federalDataPlatformId) },
         loadComponent: () =>
-          import(
-            './projects/federal-data-platform/federal-data-platform.component'
-          ).then((c) => c.FederalDataPlatformComponent),
+          import('./projects/federal-data-platform/federal-data-platform.component').then(
+            (c) => c.FederalDataPlatformComponent
+          ),
       },
       {
         path: composableVizId,

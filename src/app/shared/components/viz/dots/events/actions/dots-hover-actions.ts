@@ -5,8 +5,7 @@ import { DotsHoverDirective } from '../dots-hover.directive';
 export class DotsHoverDefaultStyles<
   Datum,
   TDotsComponent extends DotsComponent<Datum> = DotsComponent<Datum>,
-> implements EventAction<DotsHoverDirective<Datum, TDotsComponent>>
-{
+> implements EventAction<DotsHoverDirective<Datum, TDotsComponent>> {
   onStart(directive: DotsHoverDirective<Datum, TDotsComponent>): void {
     directive.dots.dotGroups
       .filter((d) => d.index !== directive.dotDatum.index)

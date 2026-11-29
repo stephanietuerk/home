@@ -16,10 +16,8 @@ import { StackedAreaEventOutput } from './stacked-area-event-output';
 export class StackedAreaHoverMoveDirective<
   Datum,
   TCategoricalValue extends DataValue,
-  TStackedAreaComponent extends StackedAreaComponent<
-    Datum,
-    TCategoricalValue
-  > = StackedAreaComponent<Datum, TCategoricalValue>,
+  TStackedAreaComponent extends StackedAreaComponent<Datum, TCategoricalValue> =
+    StackedAreaComponent<Datum, TCategoricalValue>,
 > extends HoverMoveDirective {
   @Input('vicStackedAreaHoverMoveActions')
   actions: HoverMoveAction<

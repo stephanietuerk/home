@@ -31,11 +31,8 @@ export class GeographiesClickDirective<
   Datum,
   TProperties,
   TGeometry extends Geometry = MultiPolygon | Polygon,
-  TComponent extends GeographiesComponent<
-    Datum,
-    TProperties,
-    TGeometry
-  > = GeographiesComponent<Datum, TProperties, TGeometry>,
+  TComponent extends GeographiesComponent<Datum, TProperties, TGeometry> =
+    GeographiesComponent<Datum, TProperties, TGeometry>,
 > extends ClickDirective {
   @Input('vicGeographiesClickActions')
   actions: EventAction<
