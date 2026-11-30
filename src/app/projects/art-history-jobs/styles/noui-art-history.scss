@@ -6,14 +6,17 @@
 @import 'nouislider/dist/nouislider.min.css';
 
 .noUi-art-history {
+  $track-size: grid(3);
+
   &.noUi-target {
     background: none;
     box-shadow: none;
     border: none;
     margin: grid(8) 0 grid(4) 0;
+    // noUiSlider's default height is taller than our track, which pushes the
+    // track off-center from anything aligned to the slider's middle
+    height: $track-size;
   }
-
-  $track-size: grid(3);
 
   .noUi-connects {
     background: #e8e8e8;

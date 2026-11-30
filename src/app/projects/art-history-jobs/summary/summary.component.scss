@@ -106,14 +106,13 @@
 
 .comparison-year {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: grid(3);
 }
 
 .comparison-year-label {
   @include label-2xs-caps;
   white-space: nowrap;
-  padding-bottom: grid(2);
 }
 
 .comparison-year-slider {

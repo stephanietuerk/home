@@ -4,8 +4,8 @@ app-comparison-year-slider {
   display: block;
 }
 
-// The shared slider styles add generous vertical margin for the Explore
-// section; the summary controls row needs it tighter.
+// Equal space above (year label) and below (ticks) the track, so the track
+// sits at the slider's vertical middle and lines up with its row label
 .noUi-art-history.noUi-comparison-year.noUi-target {
-  margin: grid(6) grid(2) grid(2) grid(2);
+  margin: grid(5) grid(2);
 }

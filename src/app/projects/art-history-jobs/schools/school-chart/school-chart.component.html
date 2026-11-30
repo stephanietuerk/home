@@ -1,6 +1,6 @@
 <div class="chart">
   @for (year of years; track year) {
-    <div class="year">
+    <div class="year" [class.is-tick-year]="+year % 5 === 0">
       @for (job of getJobsForYear(year); track job.id) {
         @if (job | appJobIsInFilters: (data.state$ | async)) {
           <app-job-chart [job]="job" [year]="year" class="job"></app-job-chart>
