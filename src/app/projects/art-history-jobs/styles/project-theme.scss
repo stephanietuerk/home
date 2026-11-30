@@ -2,10 +2,9 @@
 // navbar and the tooltip overlay, which render outside the project component.
 // Everything is scoped to when the Art History Jobs page is showing.
 
+@use 'tokens';
 @use 'grid';
 @use 'type';
-
-$nav-padding: 16px;
 
 @font-face {
   font-family: 'Inter Tight';
@@ -37,43 +36,41 @@ $nav-padding: 16px;
   --font-sans: 'Inter Tight', 'Helvetica Neue', Helvetica, Arial;
   --font-mono: var(--font-sans);
 
-  --color-text: #141414;
-  --color-highlight-default: #141414;
-  --color-bg: white;
+  --color-text: var(--color-neutral-10);
+  --color-highlight-default: var(--color-text);
+  --color-bg: var(--color-neutral-100);
   --color-bg-rgb: 255, 255, 255;
 
-  // Neutral greys in place of the site's blue-green ones
-  --color-alt-neutral-55: #666;
-  --color-alt-neutral-65: #8c8c8c;
-  --color-alt-neutral-75: #bdbdbd;
-  --color-alt-neutral-85: #d0d0d0;
-  --color-alt-neutral-88: #dedede;
-  --color-neutral-95: #ececec;
-  --color-neutral-97: #f4f4f4;
+  // The site's neutral greys in place of its blue-green ones
+  --color-alt-neutral-55: var(--color-neutral-40);
+  --color-alt-neutral-65: var(--color-neutral-60);
+  --color-alt-neutral-75: var(--color-neutral-80);
+  --color-alt-neutral-85: var(--color-neutral-80);
+  --color-alt-neutral-88: var(--color-neutral-90);
 
   app-project-navbar.project-navbar {
     display: block;
     // The page itself runs under the scrollbar gutter, so match its width
     width: 100vw;
     padding: 0;
-    background: white;
+    background: tokens.$background;
 
     .nav-container {
       @include grid.label-grid(0);
       align-items: center;
       width: 100%;
       min-height: inherit;
-      max-width: 1228px;
+      max-width: tokens.$page-width;
       margin: 0 auto;
-      padding: 0 $nav-padding;
+      padding: 0 tokens.$page-margin;
 
-      @include grid.below(grid.$wide) {
+      @include grid.below(tokens.$wide) {
         grid-template-columns: max-content minmax(0, 1fr);
-        padding: 0 40px;
+        padding: 0 tokens.$page-margin-wide;
       }
 
-      @include grid.below(grid.$narrow) {
-        padding: 0 20px;
+      @include grid.below(tokens.$narrow) {
+        padding: 0 tokens.$page-margin-narrow;
       }
     }
 
@@ -89,15 +86,14 @@ $nav-padding: 16px;
       top: 0;
       text-align: left;
       align-self: center;
-      transition: opacity 150ms ease;
+      transition: opacity tokens.$transition;
 
-      @include grid.below(grid.$wide) {
+      @include grid.below(tokens.$wide) {
         text-align: right;
       }
 
-      @include grid.below(grid.$narrow) {
-        font-size: 12px;
-        line-height: 16px;
+      @include grid.below(tokens.$narrow) {
+        @include type.caption-size;
         white-space: nowrap;
       }
     }
@@ -108,7 +104,7 @@ $nav-padding: 16px;
 
     .segment {
       @include type.small;
-      padding: 5px 12px;
+      padding: tokens.$segment-padding;
     }
 
     .segment.selected {

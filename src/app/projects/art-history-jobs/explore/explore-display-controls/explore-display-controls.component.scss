@@ -1,3 +1,4 @@
+@use '../../styles/tokens';
 @use 'functions' as *;
 @use 'colors';
 @use '../../styles/controls';
@@ -12,8 +13,8 @@
   @include controls.controls-grid;
 
   // "Change from" shares the first row, starting at page column 3
-  @media screen and (min-width: #{page.$wide + 1px}) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  @include page.above(tokens.$wide) {
+    grid-template-columns: repeat(tokens.$column-count, minmax(0, 1fr));
   }
 }
 
@@ -22,20 +23,20 @@
 }
 
 .control.change {
-  @media screen and (min-width: #{page.$wide + 1px}) {
+  @include page.above(tokens.$wide) {
     grid-column: span 2;
     display: flex;
     align-items: baseline;
-    gap: 16px;
+    gap: tokens.$space-sm;
   }
 }
 
 .control-label {
   @include type.label;
 
-  @include page.below(page.$wide) {
+  @include page.below(tokens.$wide) {
     .control:not(:first-child) & {
-      padding-top: 16px;
+      padding-top: tokens.$space-sm;
     }
   }
 }
@@ -45,9 +46,9 @@
   display: block;
   grid-column: span 2;
 
-  @include page.below(page.$wide) {
+  @include page.below(tokens.$wide) {
     grid-column: auto;
-    max-width: 480px;
+    max-width: tokens.$slider-max-width;
   }
 }
 

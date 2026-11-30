@@ -1,3 +1,4 @@
+@use '../../../styles/tokens';
 @use 'functions' as *;
 @use 'typography' as *;
 @use 'colors';
@@ -48,8 +49,7 @@ app-explore-multiple-panel {
   .vic-axis-x-quantitative,
   .vic-axis-y-quantitative {
     .tick text {
-      @include type.caption;
-      font-size: 11px;
+      @include type.axis;
       fill: colors.$alt-neutral-55;
     }
 
@@ -72,8 +72,8 @@ app-explore-multiple-panel {
 
 // Hover dot: a white outline keeps it legible where the line is busy
 .panel-chart .vic-lines-marker {
-  stroke: white;
-  stroke-width: 1.5px;
+  stroke: tokens.$background;
+  stroke-width: tokens.$stroke-data;
 }
 
 .panel-rule {
@@ -94,7 +94,7 @@ app-explore-multiple-panel {
   gap: grid(0.5);
 
   .tooltip-year {
-    @include tooltip.year;
+    @include tooltip.heading;
   }
 
   .tooltip-percent,

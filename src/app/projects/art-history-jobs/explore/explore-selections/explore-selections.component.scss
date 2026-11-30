@@ -1,3 +1,4 @@
+@use '../../styles/tokens';
 @use 'functions' as *;
 @use 'typography' as *;
 @use 'colors';
@@ -23,8 +24,8 @@
 }
 
 .selection-row:not(:first-child) .row-label {
-  @include page.below(page.$wide) {
-    padding-top: 16px;
+  @include page.below(tokens.$wide) {
+    padding-top: tokens.$space-sm;
   }
 }
 
@@ -47,8 +48,8 @@
   align-items: center;
   gap: grid(1.5);
   padding: grid(0.75) grid(2);
-  border: 1px solid colors.$alt-neutral-85;
-  background: white;
+  border: tokens.$hairline solid colors.$alt-neutral-85;
+  background: tokens.$background;
   color: colors.$alt-neutral-55;
   text-align: left;
   cursor: pointer;
@@ -67,17 +68,17 @@
   }
 
   &:focus-visible {
-    outline: 2px solid colors.$highlight-default;
-    outline-offset: 1px;
+    outline: tokens.$focus-outline;
+    outline-offset: tokens.$focus-offset;
   }
 }
 
 // Unselected: outlined in the field's color; selected: filled
 .chip-swatch {
   flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  border: 1.5px solid var(--swatch-color);
+  width: tokens.$swatch-size-small;
+  height: tokens.$swatch-size-small;
+  border: tokens.$stroke-data solid var(--swatch-color);
   box-sizing: border-box;
 
   .chip.selected & {

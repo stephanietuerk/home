@@ -1,3 +1,4 @@
+@use '../../styles/tokens';
 @use 'vars' as *;
 @use 'placeholders' as *;
 @use 'functions' as *;
@@ -11,16 +12,21 @@
   width: 100%;
   height: 100%;
   display: flex;
-  border: 1px solid white;
+  border: tokens.$hairline solid tokens.$background;
 }
 
 .field-rect {
   flex-grow: 1;
   flex-shrink: 0;
   // Neutral unless this field is highlighted (filtered to, or hovered in the
-  // legend), in which case --color is the field's color
-  background: var(--color, #{colors.$alt-neutral-75});
-  transition: background-color 150ms ease;
+  // legend), in which case --color is the field's color. The grey recedes
+  // while anything is highlighted so pale field colors still stand out.
+  background: var(--color, #{colors.$neutral-70});
+  transition: background-color tokens.$transition;
+
+  .job-rect.is-highlighting & {
+    background: var(--color, #{colors.$neutral-80});
+  }
 }
 
 .job-tooltip-container {
@@ -29,48 +35,45 @@
   // Rendered in an overlay outside the project, so it doesn't inherit the
   // project's label font
   @include labels-sans;
-  max-width: 280px;
+  max-width: tokens.$tooltip-max-width;
 
   .tooltip {
     @include tooltip.box;
 
-    .year {
-      @include tooltip.year;
-      padding-bottom: grid(1.5);
+    // A grey square doesn't show its field, so the field leads
+    .fields {
+      padding-bottom: tokens.$space-xs;
+      border-bottom: tokens.$rule-light;
     }
 
-    // Field names in the text color, keyed by a square like the job squares
     .field {
-      @include type.caption;
+      @include tooltip.heading;
       display: flex;
-      align-items: baseline;
+      align-items: flex-start;
       gap: grid(1.5);
-      padding-bottom: grid(1);
 
-      &.last {
-        padding-bottom: grid(2);
-        margin-bottom: grid(1);
-        border-bottom: 1px solid colors.$alt-neutral-88;
+      &:not(:last-child) {
+        padding-bottom: grid(1);
       }
     }
 
     .field-swatch {
       flex-shrink: 0;
-      width: grid(2.5);
-      height: grid(2.5);
+      width: tokens.$swatch-size;
+      height: tokens.$swatch-size;
+      // Center on the first line of the name
+      margin-top: calc((1lh - #{tokens.$swatch-size}) / 2);
       background: var(--color);
-      // Sit on the first line's text rather than its baseline
-      position: relative;
     }
 
     .characteristic {
-      padding-top: grid(1);
+      padding-top: tokens.$space-xs;
     }
 
-    // Same style as the labels above the filter dropdowns
+    // Same style as the labels above the filter dropdowns, tight to its value
     .characteristic .label {
       @include controls.control-field-label;
-      padding-bottom: grid(0.5);
+      padding-bottom: 0;
     }
 
     .characteristic .value {
@@ -81,7 +84,7 @@
   .svg-triangle {
     $x-offset: calc(50% - (var(--width) / 2));
     display: block;
-    transform: translate(#{$x-offset}, -2px);
+    transform: translate(#{$x-offset}, #{-2 * tokens.$nudge});
     fill: $tt-background-color;
 
     .triangle-path {

@@ -1,3 +1,4 @@
+@use '../../styles/tokens';
 @use 'functions' as *;
 @use 'typography' as *;
 @use 'colors';
@@ -19,16 +20,16 @@
   }
 
   .filter-row:not(:first-child) .row-label {
-    @include page.below(page.$wide) {
-      padding-top: 16px;
+    @include page.below(tokens.$wide) {
+      padding-top: tokens.$space-sm;
     }
   }
 
   .search {
     position: relative;
-    width: calc((100% - #{page.$gutter * 2}) / 3);
+    width: calc((100% - #{tokens.$gutter * 2}) / 3);
 
-    @include page.below(page.$narrow) {
+    @include page.below(tokens.$narrow) {
       width: 100%;
     }
   }

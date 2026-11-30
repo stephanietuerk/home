@@ -1,20 +1,22 @@
 // One tooltip style for all three charts. Tooltips render in an overlay
 // outside the project, so they can't inherit from it.
 
+@use 'tokens';
 @use 'colors';
 @use 'type';
 
-$background: rgba(white, 0.95);
+$background: tokens.$background;
 $border-color: colors.$alt-neutral-75;
 
-@mixin box {
+@mixin box($fill: $background) {
   @include type.tabular-numbers;
-  padding: 8px;
-  background: $background;
-  border: 1px solid $border-color;
+  padding: tokens.$space-xs;
+  background: $fill;
+  border: tokens.$hairline solid $border-color;
   color: colors.$text;
 }
 
-@mixin year {
+// The tooltip's first line: what the chart itself can't tell you
+@mixin heading {
   @include type.label;
 }

@@ -1,6 +1,7 @@
 // Shared styles for the Art History Jobs control panels (Explore by Job
 // Characteristics and Explore by Institution), so both read as one system.
 
+@use 'tokens';
 @use 'functions' as *;
 @use 'colors';
 @use 'grid' as page;
@@ -9,7 +10,7 @@
 // Labels in the page's first column, controls from the second.
 // Children with `display: contents` rows share the columns.
 @mixin controls-grid {
-  @include page.label-grid(24px);
+  @include page.label-grid(tokens.$space-md);
   align-items: baseline;
 }
 
@@ -29,9 +30,9 @@
 @mixin filters-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px page.$gutter;
+  gap: tokens.$space-sm tokens.$gutter;
 
-  @include page.below(page.$narrow) {
+  @include page.below(tokens.$narrow) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -44,9 +45,10 @@
   --combobox-border-color: #{colors.$alt-neutral-75};
   --combobox-border-color-hover: #{colors.$text};
   --combobox-border-radius: 0;
-  --textbox-padding: 6px #{grid(1)} 6px #{grid(2)};
-  --textbox-border-bottom-open: 1px solid #{colors.$alt-neutral-88};
-  --textbox-label-max-width: calc(100% - 28px);
+  --textbox-padding: #{tokens.$control-padding-y} #{grid(1)}
+    #{tokens.$control-padding-y} #{tokens.$control-padding-x};
+  --textbox-border-bottom-open: #{tokens.$rule-light};
+  --textbox-label-max-width: calc(100% - #{grid(7)});
   --listbox-padding-top: #{grid(1)};
   --listbox-padding-right: 0;
   --listbox-padding-bottom: #{grid(1)};
@@ -56,7 +58,7 @@
   --listbox-option-selected-background: #{colors.$neutral-95};
   --listbox-option-current-background: #{colors.$neutral-95};
   --listbox-option-current-color: #{colors.$text};
-  --listbox-scrollbar-width: 8px;
+  --listbox-scrollbar-width: #{grid(2)};
 
   @include type.small;
   display: block;
@@ -64,12 +66,12 @@
 
   .expand-icon {
     display: block;
-    height: 18px;
-    line-height: 18px;
+    height: tokens.$line-small;
+    line-height: tokens.$line-small;
     rotate: 90deg;
     transform: scale(0.8);
     color: colors.$alt-neutral-55;
-    transition: rotate 150ms ease-in-out;
+    transition: rotate tokens.$transition;
   }
 
   // The textbox marks its icon wrapper .open while the list is showing
@@ -82,12 +84,12 @@
 @mixin control-text-input {
   @include type.small;
   width: 100%;
-  padding: 6px grid(2);
-  border: 1px solid colors.$alt-neutral-75;
+  padding: tokens.$control-padding-y tokens.$control-padding-x;
+  border: tokens.$control-border;
   border-radius: 0;
-  background: white;
+  background: tokens.$background;
   color: colors.$text;
-  transition: border-color 150ms ease-in-out;
+  transition: border-color tokens.$transition;
 
   &::placeholder {
     color: colors.$alt-neutral-55;
@@ -99,7 +101,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid colors.$highlight-default;
-    outline-offset: 1px;
+    outline: tokens.$focus-outline;
+    outline-offset: tokens.$focus-offset;
   }
 }

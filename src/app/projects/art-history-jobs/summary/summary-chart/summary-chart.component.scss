@@ -1,3 +1,4 @@
+@use '../../styles/tokens';
 @use 'vars' as *;
 @use 'placeholders' as *;
 @use 'functions' as *;
@@ -26,27 +27,28 @@
   pointer-events: none;
   display: flex;
   flex-direction: column;
-  max-width: 340px;
+  max-width: tokens.$tooltip-max-width-large;
 
   .tooltip-line {
     position: relative;
-    border-left: 2px dashed colors.$alt-neutral-75;
+    border-left: tokens.$stroke dashed colors.$alt-neutral-75;
     align-self: center;
     flex-grow: 1;
   }
 
   .tooltip-container {
-    @include tooltip.box;
+    // Covers much of the chart, so it lets a little of it through
+    @include tooltip.box(tokens.$overlay-background);
     flex-grow: 0;
   }
 
   .year-row {
-    @include tooltip.year;
+    @include tooltip.heading;
     display: flex;
     justify-content: space-between;
     gap: grid(6);
     padding-bottom: grid(1);
-    border-bottom: 1px solid colors.$text;
+    border-bottom: tokens.$rule;
   }
 
   .total-value {
@@ -58,7 +60,7 @@
   }
 
   .tooltip-label.x {
-    @include tooltip.year;
+    @include tooltip.heading;
   }
 
   .tooltip-label.category {
@@ -74,7 +76,7 @@
   }
 
   .color-swatch {
-    --swatch-size: 10px;
+    --swatch-size: #{tokens.$swatch-size};
     flex-shrink: 0;
     width: var(--swatch-size);
     height: var(--swatch-size);
@@ -85,10 +87,10 @@
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    padding: 1px 0;
+    padding: tokens.$nudge 0;
 
     &:not(:last-child) {
-      border-bottom: 1px solid colors.$alt-neutral-88;
+      border-bottom: tokens.$rule-light;
     }
   }
 
@@ -98,7 +100,6 @@
 }
 
 .summary-chart-stacked-area .tick text {
-  @include type.caption;
-  font-size: 11px;
+  @include type.axis;
   fill: colors.$alt-neutral-55;
 }

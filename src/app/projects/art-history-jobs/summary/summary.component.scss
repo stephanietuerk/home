@@ -1,3 +1,4 @@
+@use '../styles/tokens';
 @use 'functions' as *;
 @use 'colors';
 @use '../styles/grid' as page;
@@ -11,10 +12,10 @@
 .description {
   @include type.body;
   @include page.text-block;
-  min-height: 56px; // room for a two-line heading in column 1
-  padding-bottom: 24px;
+  min-height: 2 * tokens.$line-heading; // room for a two-line heading in column 1
+  padding-bottom: tokens.$space-md;
 
-  @include page.below(page.$wide) {
+  @include page.below(tokens.$wide) {
     min-height: 0;
   }
 }
@@ -25,24 +26,24 @@
 .charts-container {
   display: grid;
   grid-template-columns:
-    calc(62.5% - #{page.$gutter * 0.375})
+    calc(62.5% - #{tokens.$gutter * 0.375})
     minmax(0, 1fr);
-  column-gap: page.$gutter;
+  column-gap: tokens.$gutter;
 
   // Narrower than this, the table needs a fixed share of the width
-  @include page.below(page.$wide) {
-    grid-template-columns: minmax(0, 1fr) 434px;
+  @include page.below(tokens.$wide) {
+    grid-template-columns: minmax(0, 1fr) tokens.$table-width;
   }
 
-  @include page.below(page.$medium) {
+  @include page.below(tokens.$medium) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .summary-controls {
   align-items: end;
-  padding: 24px 0;
-  row-gap: 16px;
+  padding: tokens.$space-md 0;
+  row-gap: tokens.$space-sm;
 }
 
 .data-note {
@@ -110,9 +111,9 @@
   min-width: 0;
   // Pull the chart down by its bottom margin so the x-axis line, not the
   // bottom of the tick labels, lines up with the bottom of the table.
-  margin-bottom: calc(-1 * var(--chart-margin-bottom, 0px));
+  margin-bottom: calc(-1 * var(--chart-margin-bottom, #{grid(0)}));
 
-  @include page.below(page.$medium) {
+  @include page.below(tokens.$medium) {
     margin-bottom: 0;
   }
 }

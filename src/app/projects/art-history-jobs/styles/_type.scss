@@ -2,48 +2,84 @@
 // from position and bold rather than from size, case, or color.
 
 @use 'typography' as *;
+@use 'functions' as *;
+@use 'tokens';
 
-@mixin _text($size, $line-height, $weight) {
-  @include font-sans($weight);
+@mixin _size($size, $line-height, $tracking) {
   font-size: $size;
   line-height: $line-height;
-  // Inter Tight is spaced for display sizes, so small text gets a little air
-  letter-spacing: if($size < 16px, 0.01em, 0);
+  letter-spacing: $tracking;
   text-transform: none;
 }
 
 @mixin display {
-  @include _text(48px, 48px, 700);
-  letter-spacing: -0.02em;
+  @include font-sans-semibold;
+  @include _size(
+    tokens.$size-display,
+    tokens.$line-display,
+    tokens.$tracking-display
+  );
 }
 
 @mixin heading {
-  @include _text(22px, 28px, 700);
-  letter-spacing: -0.005em;
+  @include font-sans-semibold;
+  @include _size(
+    tokens.$size-heading,
+    tokens.$line-heading,
+    tokens.$tracking-heading
+  );
 }
 
 @mixin subheading {
-  @include _text(16px, 24px, 700);
+  @include font-sans-semibold;
+  @include body-size;
 }
 
 @mixin body {
-  @include _text(16px, 24px, 400);
+  @include font-sans-light;
+  @include body-size;
 }
 
 @mixin label {
-  @include _text(14px, 18px, 600);
+  @include font-sans-medium;
+  @include small-size;
 }
 
 @mixin small {
-  @include _text(14px, 18px, 400);
+  @include font-sans-light;
+  @include small-size;
 }
 
 @mixin caption {
-  @include _text(12px, 16px, 400);
+  @include font-sans-light;
+  @include caption-size;
 }
 
-@mixin caption-strong {
-  @include _text(12px, 16px, 600);
+@mixin axis {
+  @include caption;
+  font-size: tokens.$size-axis;
+}
+
+// Sizes alone, for use where the font is already set (a font mixin can't be
+// included inside a media query)
+@mixin body-size {
+  @include _size(tokens.$size-body, tokens.$line-body, tokens.$tracking-body);
+}
+
+@mixin small-size {
+  @include _size(
+    tokens.$size-small,
+    tokens.$line-small,
+    tokens.$tracking-small
+  );
+}
+
+@mixin caption-size {
+  @include _size(
+    tokens.$size-caption,
+    tokens.$line-caption,
+    tokens.$tracking-small
+  );
 }
 
 @mixin tabular-numbers {
@@ -59,11 +95,21 @@
   color: inherit;
   text-align: inherit;
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-decoration-thickness: tokens.$underline-thickness;
+  text-underline-offset: tokens.$underline-offset;
   cursor: pointer;
 
   &:hover {
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: calc(2 * #{tokens.$underline-thickness});
   }
+}
+
+// The "opens in a new tab" icon after a link
+@mixin link-icon {
+  display: inline-block;
+  height: tokens.$size-body;
+  margin-left: grid(0.5);
+  line-height: tokens.$size-body;
+  vertical-align: -1 * tokens.$nudge;
+  transform: scale(tokens.$icon-scale);
 }

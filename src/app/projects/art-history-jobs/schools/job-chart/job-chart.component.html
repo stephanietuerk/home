@@ -1,5 +1,6 @@
 <div
   class="job-rect"
+  [class.is-highlighting]="schools.highlightedFields().length > 0"
   (pointerenter)="showTooltip = true"
   (pointerleave)="showTooltip = false"
   cdkOverlayOrigin
@@ -33,16 +34,16 @@
   (detach)="showTooltip = false"
   ><div class="job-tooltip-container"
     ><div class="tooltip">
-      <p class="year">{{ year }}</p>
-      @for (field of job.field; track field) {
-        <p
-          class="field"
-          [class.last]="$last"
-          [style.--color]="field | appColorForField"
-        >
-          <span class="field-swatch" aria-hidden="true"></span>{{ field }}
-        </p>
-      }
+      <div class="fields">
+        @for (field of job.field; track field) {
+          <p class="field" [style.--color]="field | appColorForField">
+            <span class="field-swatch" aria-hidden="true"></span>{{ field }}
+          </p>
+        }
+      </div>
+      <div class="year characteristic"
+        ><p class="label">Year</p><p class="value">{{ year }}</p></div
+      >
       <div class="tenure characteristic"
         ><p class="label">Tenure status</p
         ><p class="value">{{ job.tenure }}</p></div

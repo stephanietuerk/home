@@ -1,3 +1,4 @@
+@use 'styles/tokens';
 @use 'functions' as *;
 @use 'typography' as *;
 @use 'colors';
@@ -8,36 +9,35 @@
   // Labels in sans (see font roles in typography.scss)
   @include labels-sans;
   @include type.tabular-numbers;
-  --max-section-width: 1228px;
   display: block;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 tokens.$page-margin;
   width: 100%; // ensures that wide containers shrink with browser window
-  max-width: var(--max-section-width);
+  max-width: tokens.$page-width;
   color: colors.$text;
 
-  @include page.below(page.$wide) {
-    padding: 0 40px;
+  @include page.below(tokens.$wide) {
+    padding: 0 tokens.$page-margin-wide;
   }
 
-  @include page.below(page.$narrow) {
-    padding: 0 20px;
+  @include page.below(tokens.$narrow) {
+    padding: 0 tokens.$page-margin-narrow;
   }
 }
 
 .title {
   @include type.display;
   @include page.from-column-2;
-  margin-top: 8px;
-  margin-bottom: 64px;
+  margin-top: tokens.$space-xs;
+  margin-bottom: grid(16);
 
-  @include page.below(page.$wide) {
-    margin-bottom: 48px;
+  @include page.below(tokens.$wide) {
+    margin-bottom: grid(12);
   }
 
-  @include page.below(page.$narrow) {
-    font-size: 36px;
-    line-height: 40px;
+  @include page.below(tokens.$narrow) {
+    font-size: tokens.$size-display-narrow;
+    line-height: tokens.$line-display-narrow;
   }
 }
 
@@ -54,12 +54,12 @@
 .section:not(.top-matter) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  margin-top: 120px;
-  padding-top: 16px;
-  border-top: 2px solid colors.$text;
+  margin-top: tokens.$space-section;
+  padding-top: tokens.$space-sm;
+  border-top: tokens.$rule-heavy;
 
-  @include page.below(page.$wide) {
-    margin-top: 80px;
+  @include page.below(tokens.$wide) {
+    margin-top: tokens.$space-section-compact;
   }
 }
 
@@ -68,19 +68,19 @@
   grid-area: 1 / 1;
   min-width: 0;
 
-  @include page.below(page.$wide) {
+  @include page.below(tokens.$wide) {
     grid-area: auto;
   }
 }
 
 .section-header {
   @include type.heading;
-  width: calc(25% - #{page.$gutter * 0.75});
+  width: calc(25% - #{tokens.$gutter * 0.75});
   text-wrap: balance;
 
-  @include page.below(page.$wide) {
+  @include page.below(tokens.$wide) {
     width: auto;
-    padding-bottom: 16px;
+    padding-bottom: tokens.$space-sm;
   }
 }
 
@@ -93,16 +93,11 @@
   @include type.body;
 
   &:not(:last-child) {
-    padding-bottom: 24px;
+    padding-bottom: tokens.$space-md;
   }
 
   .open-in-new {
-    display: inline-block;
-    height: 16px;
-    transform: scale(0.75);
-    margin-left: grid(0.5);
-    vertical-align: -1px;
-    line-height: 16px;
+    @include type.link-icon;
   }
 }
 
@@ -114,7 +109,7 @@
 
 .scroll-to-container {
   position: fixed;
-  right: 12px;
+  right: grid(3);
   bottom: grid(4);
   display: flex;
   flex-direction: column;
@@ -129,38 +124,38 @@
   align-items: flex-end;
   gap: grid(1);
   padding: grid(1);
-  background: rgba(white, 0.9);
+  background: tokens.$overlay-background;
   cursor: pointer;
 
   .scroll-to-next-label {
-    width: 52px;
+    width: grid(13);
     text-align: right;
   }
 
   // Arrows only where there's no margin to hold the labels. The text stays
   // available to screen readers.
-  @media screen and (max-width: 1380px) {
+  @include page.below(tokens.$side-nav-labels) {
     .scroll-to-next-label {
       position: absolute;
-      width: 1px;
-      height: 1px;
+      width: tokens.$hairline;
+      height: tokens.$hairline;
       overflow: hidden;
       clip-path: inset(50%);
     }
   }
 
-  @include page.below(page.$wide) {
+  @include page.below(tokens.$wide) {
     padding: 0;
   }
 }
 
-@include page.below(page.$wide) {
+@include page.below(tokens.$wide) {
   .scroll-to-container {
-    right: 4px;
+    right: grid(1);
   }
 }
 
-@include page.below(page.$narrow) {
+@include page.below(tokens.$narrow) {
   .scroll-to-container {
     right: 0;
   }

@@ -1,3 +1,5 @@
+@use '../../styles/tokens';
+@use 'functions' as *;
 @use 'vars' as *;
 @use 'placeholders' as *;
 @use 'colors';
@@ -19,7 +21,7 @@
   position: relative;
   flex: 1 1 0;
   min-width: 0;
-  border-bottom: 1px solid colors.$alt-neutral-75;
+  border-bottom: tokens.$control-border;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -29,9 +31,9 @@
     content: '';
     position: absolute;
     left: 50%;
-    bottom: -5px;
-    width: 1px;
-    height: 4px;
+    bottom: grid(-1.25);
+    width: tokens.$hairline;
+    height: grid(1);
     background: colors.$alt-neutral-75;
   }
 }
@@ -47,5 +49,5 @@
   display: flex;
   justify-content: space-between;
   // Room for the five-year ticks
-  padding-top: 5px;
+  padding-top: grid(1.25);
 }

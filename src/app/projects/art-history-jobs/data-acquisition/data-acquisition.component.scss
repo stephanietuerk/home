@@ -1,3 +1,4 @@
+@use '../styles/tokens';
 @use 'functions' as *;
 @use '../styles/grid' as page;
 @use '../styles/type';
@@ -19,7 +20,7 @@
   @include type.body;
 
   &:not(:last-child) {
-    padding-bottom: 24px;
+    padding-bottom: tokens.$space-md;
   }
 }
 
@@ -28,11 +29,6 @@
   @include type.body;
 
   .open-in-new {
-    display: inline-block;
-    height: 16px;
-    transform: scale(0.75);
-    margin-left: grid(0.5);
-    vertical-align: -1px;
-    line-height: 16px;
+    @include type.link-icon;
   }
 }

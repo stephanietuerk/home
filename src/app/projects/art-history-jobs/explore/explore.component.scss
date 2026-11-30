@@ -1,3 +1,4 @@
+@use '../styles/tokens';
 @use 'functions' as *;
 @use '../styles/grid' as page;
 @use '../styles/type';
@@ -10,18 +11,18 @@
 .description {
   @include type.body;
   @include page.text-block;
-  padding-bottom: 24px;
+  padding-bottom: tokens.$space-md;
 }
 
 .interactive-section {
-  padding-top: 16px;
+  padding-top: tokens.$space-sm;
 }
 
 .display-controls {
-  margin-top: 24px;
+  margin-top: tokens.$space-md;
 }
 
 .small-multiples {
   display: block;
-  padding-top: 32px;
+  padding-top: grid(8);
 }
