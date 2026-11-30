@@ -73,7 +73,7 @@
     }
 
     .cell.data {
-      @include label-xs-prominent;
+      @include label-xs-prominent(numeric);
       font-size: 0.85rem;
       line-height: 1.2;
       padding: grid(2) grid(2) 6px grid(2);

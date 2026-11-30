@@ -1,69 +1,165 @@
-@use 'sass:color';
-@use 'vars' as *;
-@use 'placeholders' as *;
 @use 'functions' as *;
 @use 'typography' as *;
 @use 'colors';
 
-.explore-selections-container {
+:host {
+  display: block;
+}
+
+.explore-selections {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: grid(6);
+  row-gap: grid(4);
+  align-items: baseline;
+
+  @media screen and (max-width: 640px) {
+    grid-template-columns: 1fr;
+    row-gap: grid(1);
+  }
+}
+
+// Each row's label and control share the parent grid's columns
+.selection-row {
+  display: contents;
+}
+
+.row-label {
+  @include label-2xs-caps;
+
+  @media screen and (max-width: 640px) {
+    padding-top: grid(3);
+  }
+}
+
+.values {
   display: flex;
   flex-direction: column;
+  gap: grid(2);
+}
 
-  .container-title {
-    @include font-sans-medium;
-    text-transform: uppercase;
-    letter-spacing: 0.1rem;
-    font-size: 0.9rem;
-  }
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: grid(1.5);
+}
 
-  .tab-list {
-    display: flex;
-    justify-content: space-evenly;
-    margin-bottom: grid(2);
-  }
+.chip {
+  @include body-2xs;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: grid(1.5);
+  line-height: 1.2;
+  padding: grid(1) grid(2);
+  border: 1px solid colors.$alt-neutral-85;
+  border-radius: grid(1);
+  background: white;
+  color: colors.$alt-neutral-55;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
 
-  .tab-label-container {
-    flex-grow: 1;
-    padding: grid(2) grid(2) grid(1) grid(2);
-    border-bottom: 2px solid transparent;
-    transition: border-bottom 0.25s ease-in-out;
-    cursor: pointer;
-
-    &:last-child {
-      padding-right: 0;
-    }
-
-    &:hover {
-      border-bottom: 2px solid colors.$text;
-    }
-
-    &.active {
-      border-bottom: 2px solid colors.$highlight-default;
-
-      .tab-label {
-        color: colors.$highlight-default;
-        @include font-mono-standard-semibold;
-      }
-    }
-  }
-
-  .tab-label {
-    @include label-large;
+  &:hover {
+    border-color: colors.$alt-neutral-65;
     color: colors.$text;
-    transition: all 0.2s;
-
-    @media screen and (max-width: 760px) {
-      font-size: 1rem;
-    }
-
-    @media screen and (max-width: 500px) {
-      font-size: 0.875rem;
-    }
   }
 
-  .tabs-body {
-    background: colors.$neutral-97;
-    padding: grid(4);
-    border-radius: grid(1);
+  &.selected {
+    border-color: colors.$text;
+    color: colors.$text;
+  }
+
+  &:focus-visible {
+    outline: 2px solid colors.$highlight-default;
+    outline-offset: 1px;
+  }
+}
+
+// Unselected: outlined in the field's color; selected: filled
+.chip-swatch {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--swatch-color);
+  box-sizing: border-box;
+
+  .chip.selected & {
+    background-color: var(--swatch-color);
+  }
+}
+
+.value-actions {
+  display: flex;
+  gap: grid(4);
+}
+
+.text-button {
+  @include body-2xs;
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  color: colors.$highlight-default;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: grid(4) grid(6);
+}
+
+// The combobox is themed through custom properties (see
+// shared/components/combobox/styles/styles.scss)
+.filter-combobox {
+  --combobox-max-width: 300px;
+  --combobox-border-color: #{colors.$alt-neutral-75};
+  --combobox-border-color-hover: #{colors.$text};
+  --combobox-border-radius: #{grid(1)};
+  --textbox-padding: #{grid(1)} #{grid(1)} #{grid(1)} #{grid(2)};
+  --textbox-border-bottom-open: 1px solid #{colors.$alt-neutral-88};
+  --textbox-label-max-width: 250px;
+  --listbox-padding-top: #{grid(1)};
+  --listbox-padding-right: 0;
+  --listbox-padding-bottom: #{grid(1)};
+  --listbox-padding-left: 0;
+  --listbox-option-container-padding: #{grid(1.5)} #{grid(2)};
+  --listbox-option-hover-background: #{colors.$neutral-97};
+  --listbox-option-selected-background: #{colors.$neutral-95};
+  --listbox-option-current-background: #{colors.$neutral-95};
+  --listbox-option-current-color: #{colors.$text};
+
+  @include body-2xs;
+  display: block;
+  width: 260px;
+  line-height: 1.3;
+
+  @media screen and (max-width: 640px) {
+    width: 100%;
+  }
+}
+
+.filter-label {
+  @include label-2xs;
+  display: block;
+  padding-bottom: grid(1);
+  color: colors.$alt-neutral-55;
+}
+
+.expand-icon {
+  display: block;
+  rotate: 90deg;
+  transform: scale(0.8);
+  color: colors.$alt-neutral-55;
+  transition: rotate 150ms ease-in-out;
+
+  // The textbox marks its icon wrapper .open while the list is showing
+  .filter-combobox:has(.textbox-icon.open) & {
+    rotate: 270deg;
   }
 }

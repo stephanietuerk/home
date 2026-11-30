@@ -3,10 +3,6 @@
   Hover over a field in the table to see it on its own in the chart; click to
   keep it there.
 </p>
-<p class="description">
-  Fractions of jobs within a year reflect assignment of some jobs to more than
-  one field.
-</p>
 @if (summaryService.sortedTableData$ | async; as tableData) {
   <div class="summary-layout">
     @if (summaryService.yearInfo$ | async; as yearInfo) {
@@ -70,7 +66,7 @@
         @if (summaryService.selectedComparisonYear$ | async; as comparisonYear) {
           <div class="comparison-year">
             <span class="comparison-year-label" id="comparison-year-label"
-              >Compare year</span
+              >Year for comparison</span
             >
             <app-comparison-year-slider
               class="comparison-year-slider"

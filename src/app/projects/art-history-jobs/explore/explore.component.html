@@ -1,34 +1,23 @@
 <ng-container *ngIf="yearsRange$ | async as yearsRange">
   <p class="description"
-    >The charts below answer questions about the number of jobs or the share of
-    jobs, and how those values changed over time. The charts are initialized to
-    look at the percentage of jobs, among all tenure-track jobs, for the fields
-    with the highest share of jobs in {{ yearsRange[1] }}. The chart on the
-    right shows the extent to which this year's value is higher or lower than
-    the average value for that field across all years.</p
+    >The charts below show the number or share of jobs over time, one chart per
+    field, tenure status, or rank. They start with each field's share of all
+    tenure-track jobs, sorted by its value in {{ yearsRange[1] }}. The dashed
+    line in each chart marks the field's average for the years shown, and the
+    figure above it shows how far {{ yearsRange[1] }} is from that average.</p
   >
   <p class="description">
-    You can change the charts by using the interfaces in the data selections bar
-    to select fields, tenure statuses, and job ranks according to your
-    interests. You can also use those interfaces to switch between count and
-    percentage data, and to modify the years shown in the charts. Above the
-    right-hand change over time chart, you can select whether you want to
-    compare the current year's values to their respective averages across all
-    years, or to the values from the first year in the selected time range.
+    Choose what to compare, which values to include, and how to filter the rest.
+    Below that, you can switch between counts and percentages, measure change
+    from the first year instead of the average, and narrow the years.
   </p>
   <div class="interactive-section">
-    <app-explore-selections></app-explore-selections>
-    <div class="charts-container">
-      @if (exploreDataService.acrossTimeData$ | async) {
-        <app-explore-across-time-chart
-          class="time-range-chart-component"
-        ></app-explore-across-time-chart>
-      }
-      @if (exploreDataService.changeData$ | async) {
-        <app-explore-change-chart
-          class="change-chart-component"
-        ></app-explore-change-chart>
-      }
-    </div>
+    <app-explore-selections class="selections"></app-explore-selections>
+    <app-explore-display-controls
+      class="display-controls"
+    ></app-explore-display-controls>
+    <app-explore-small-multiples
+      class="small-multiples"
+    ></app-explore-small-multiples>
   </div>
 </ng-container>

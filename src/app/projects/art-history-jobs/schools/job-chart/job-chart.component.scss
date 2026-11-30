@@ -30,7 +30,7 @@
     line-height: 1;
 
     .year {
-      @include label-small;
+      @include label-small(numeric);
       padding-bottom: grid(2);
       padding-top: grid(2);
     }

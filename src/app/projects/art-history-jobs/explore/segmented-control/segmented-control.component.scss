@@ -1,0 +1,54 @@
+@use 'functions' as *;
+@use 'typography' as *;
+@use 'colors';
+
+:host {
+  display: inline-block;
+}
+
+.segmented-control {
+  display: inline-flex;
+  border: 1px solid colors.$alt-neutral-75;
+  border-radius: grid(1);
+  overflow: hidden;
+}
+
+.segment {
+  @include body-2xs;
+  position: relative;
+  line-height: 1;
+  padding: grid(1.5) grid(3);
+  cursor: pointer;
+  white-space: nowrap;
+  color: colors.$text;
+  transition: background-color 0.15s ease;
+
+  &:not(:first-child) {
+    border-left: 1px solid colors.$alt-neutral-75;
+  }
+
+  &:hover:not(.selected) {
+    background-color: colors.$neutral-97;
+  }
+
+  &.selected {
+    @include font-sans-medium;
+    background-color: colors.$text;
+    color: white;
+  }
+
+  &:has(.segment-input:focus-visible) {
+    outline: 2px solid colors.$highlight-default;
+    outline-offset: -2px;
+  }
+}
+
+// Visually hidden but still focusable and announced
+.segment-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}

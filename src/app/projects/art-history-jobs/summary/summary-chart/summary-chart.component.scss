@@ -18,6 +18,9 @@
 }
 
 .summary-chart-tooltip {
+  // Rendered in an overlay outside the project, so it doesn't inherit the
+  // project's label font
+  @include labels-sans;
   pointer-events: none;
   display: flex;
   flex-direction: column;

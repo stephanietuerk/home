@@ -1,0 +1,118 @@
+@use 'functions' as *;
+@use 'typography' as *;
+@use 'colors';
+
+// Each panel spans three rows of the parent grid (name, values, chart) and
+// shares them through subgrid, so names of different lengths still leave the
+// charts in a row lined up.
+app-explore-multiple-panel {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  // minmax(0, …) lets the chart shrink below its configured width
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
+  min-width: 0;
+}
+
+.panel,
+.panel-header {
+  display: contents;
+}
+
+.panel-name {
+  @include label-xs;
+  // Names can run to three lines
+  line-height: 1.25;
+  align-self: end;
+}
+
+.panel-values {
+  @include label-2xs;
+  padding-top: grid(0.5);
+  padding-bottom: grid(1);
+  color: colors.$alt-neutral-55;
+
+  .number {
+    @include label-2xs(numeric);
+    color: colors.$text;
+  }
+
+  .separator {
+    padding: 0 grid(1);
+  }
+}
+
+.panel-chart {
+  min-width: 0;
+
+  .vic-axis-x-quantitative,
+  .vic-axis-y-quantitative {
+    .tick text {
+      font-size: 10px;
+      fill: colors.$alt-neutral-55;
+    }
+
+    .tick line {
+      stroke: colors.$alt-neutral-88;
+    }
+
+    .domain {
+      display: none;
+    }
+  }
+
+  // The x-axis line sits at y = 0 (every panel's domain starts at 0), so it
+  // doubles as a baseline, a step darker than the gridlines
+  .vic-axis-x-quantitative .domain {
+    display: inline;
+    stroke: #{colors.$alt-neutral-65};
+  }
+}
+
+// Hover dot: a white outline keeps it legible where the line is busy
+.panel-chart .vic-lines-marker {
+  stroke: white;
+  stroke-width: 1.5px;
+}
+
+.panel-rule {
+  color: colors.$alt-neutral-65;
+}
+
+.explore-panel-tooltip {
+  // Rendered in an overlay outside the project, so it doesn't inherit the
+  // project's label font
+  @include labels-sans;
+  pointer-events: none;
+}
+
+.explore-panel-tooltip-content {
+  display: flex;
+  flex-direction: column;
+  gap: grid(1);
+  padding: grid(1.5) grid(2);
+  background: rgba(white, 0.95);
+  border: 1px solid colors.$alt-neutral-85;
+  border-radius: grid(1);
+
+  .tooltip-year {
+    @include label-2xs;
+    color: colors.$alt-neutral-55;
+  }
+
+  .tooltip-percent {
+    @include label-xs(numeric);
+  }
+
+  .tooltip-count {
+    @include label-2xs;
+    color: colors.$alt-neutral-55;
+    white-space: nowrap;
+  }
+
+  .tooltip-number {
+    @include label-2xs(numeric);
+    color: colors.$text;
+  }
+}

@@ -9,11 +9,3 @@ app-comparison-year-slider {
 .noUi-art-history.noUi-comparison-year.noUi-target {
   margin: grid(6) grid(2) grid(2) grid(2);
 }
-
-// noUiSlider gives the pips container a default height of 80px, which hangs
-// below the slider and covered the table's sortable headers. Size it to the
-// tick marks and let clicks pass through (the ticks aren't interactive).
-.noUi-comparison-year .noUi-pips-horizontal {
-  height: auto;
-  pointer-events: none;
-}

@@ -1,57 +1,149 @@
-import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  signal,
-  ViewEncapsulation,
-} from '@angular/core';
-import { animations } from 'src/app/core/constants/animations.constants';
-import { OverlayService } from 'src/app/shared/components/overlay/overlay.service';
-import { TabBodyComponent } from '../../../../shared/components/tabs/tab-body.component';
-import { TabItemComponent } from '../../../../shared/components/tabs/tab-item.component';
-import { TabLabelComponent } from '../../../../shared/components/tabs/tab-label.component';
-import { TabsComponent } from '../../../../shared/components/tabs/tabs.component';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Observable, filter, map } from 'rxjs';
+import { ComboboxModule } from '../../../../shared/components/combobox/combobox.module';
+import { SvgIconComponent } from '../../../../shared/components/svg-icon/svg-icon.component';
+import { JobProperty } from '../../art-history-data.model';
+import { EntityCategory } from '../explore-data.model';
 import { ExploreDataService } from '../explore-data.service';
 import {
-  ExploreSelection,
-  exploreSelections,
+  SegmentedControlComponent,
+  SegmentedControlOption,
+} from '../segmented-control/segmented-control.component';
+import {
+  fieldValueOptions,
+  rankValueOptions,
+  tenureValueOptions,
 } from './explore-selections.constants';
-import { FieldsTabBodyComponent } from './fields-tab-body/fields-tab-body.component';
-import { RankTabBodyComponent } from './rank-tab-body/rank-tab-body.component';
-import { TenureTabBodyComponent } from './tenure-tab-body/tenure-tab-body.component';
-import { TimeRangeTabBodyComponent } from './time-range-tab-body/time-range-tab-body.component';
-import { ValueTypeTabBodyComponent } from './value-type-tab-body/value-type-tab-body.component';
+import {
+  ExploreSelections,
+  FilterType,
+  ValueType,
+  VariableOption,
+} from './explore-selections.model';
+
+interface ChoiceOption {
+  /** The string stored in selections (full field name, or tenure/rank label) */
+  key: string;
+  label: string;
+  color?: string;
+}
+
+interface FilterViewModel {
+  variable: EntityCategory;
+  label: string;
+  options: ChoiceOption[];
+  selected: string;
+}
+
+interface ViewModel {
+  compareBy: EntityCategory;
+  valuesLabel: string;
+  valueOptions: ChoiceOption[];
+  selectedValues: string[];
+  filters: FilterViewModel[];
+}
+
+const variables: EntityCategory[] = [
+  JobProperty.field,
+  JobProperty.tenure,
+  JobProperty.rank,
+];
+
+const variableLabels: Record<EntityCategory, { one: string; many: string }> = {
+  field: { one: 'Field', many: 'Fields' },
+  tenure: { one: 'Tenure status', many: 'Tenure statuses' },
+  rank: { one: 'Rank', many: 'Ranks' },
+};
 
 @Component({
   selector: 'app-explore-selections',
   imports: [
     CommonModule,
-    A11yModule,
-    TabsComponent,
-    TabItemComponent,
-    TabLabelComponent,
-    TabBodyComponent,
-    FieldsTabBodyComponent,
-    TenureTabBodyComponent,
-    RankTabBodyComponent,
-    ValueTypeTabBodyComponent,
-    TimeRangeTabBodyComponent,
+    ComboboxModule,
+    SegmentedControlComponent,
+    SvgIconComponent,
   ],
   templateUrl: './explore-selections.component.html',
   styleUrls: ['./explore-selections.component.scss'],
-  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  animations: [animations.slide('selection-interface-container')],
-  providers: [OverlayService],
 })
 export class ExploreSelectionsComponent {
-  exploreSelections = exploreSelections;
-  displayedTab = signal<ExploreSelection>(ExploreSelection.fields);
+  compareOptions: SegmentedControlOption<EntityCategory>[] = variables.map(
+    (variable) => ({ label: variableLabels[variable].one, value: variable })
+  );
+  vm$: Observable<ViewModel>;
 
-  constructor(public dataService: ExploreDataService) {}
+  constructor(public dataService: ExploreDataService) {
+    this.vm$ = this.dataService.selections$.pipe(
+      filter((selections) => !!selections),
+      map((selections) => this.getViewModel(selections))
+    );
+  }
 
-  handleTabChange(value: ExploreSelection): void {
-    this.displayedTab.set(value);
+  toggleValue(vm: ViewModel, key: string): void {
+    const values = vm.selectedValues.includes(key)
+      ? vm.selectedValues.filter((x) => x !== key)
+      : [...vm.selectedValues, key];
+    // Keep option order regardless of click order
+    const ordered = vm.valueOptions
+      .map((x) => x.key)
+      .filter((x) => values.includes(x));
+    this.dataService.updateSelections({ [`${vm.compareBy}Values`]: ordered });
+  }
+
+  selectAllValues(vm: ViewModel): void {
+    this.dataService.updateSelections({
+      [`${vm.compareBy}Values`]: vm.valueOptions
+        .map((x) => x.key)
+        .filter((x) => x !== 'All'),
+    });
+  }
+
+  clearValues(vm: ViewModel): void {
+    this.dataService.updateSelections({ [`${vm.compareBy}Values`]: [] });
+  }
+
+  setFilter(variable: EntityCategory, value: string): void {
+    if (!value) return;
+    this.dataService.updateSelections({ [`${variable}Values`]: [value] });
+  }
+
+  private getViewModel(selections: ExploreSelections): ViewModel {
+    const compareBy =
+      variables.find(
+        (variable) => selections[`${variable}Use`] === FilterType.disaggregate
+      ) ?? JobProperty.field;
+    const valueOptions = this.getChoiceOptions(compareBy).filter(
+      // "All" is always 100% when values are percentages
+      (x) => !(selections.valueType === ValueType.percent && x.key === 'All')
+    );
+    return {
+      compareBy,
+      valuesLabel: variableLabels[compareBy].many,
+      valueOptions,
+      selectedValues: selections[`${compareBy}Values`],
+      filters: variables
+        .filter((variable) => variable !== compareBy)
+        .map((variable) => ({
+          variable,
+          label: variableLabels[variable].one,
+          options: this.getChoiceOptions(variable),
+          selected: selections[`${variable}Values`][0],
+        })),
+    };
+  }
+
+  private getChoiceOptions(variable: EntityCategory): ChoiceOption[] {
+    if (variable === JobProperty.field) {
+      return fieldValueOptions.map((x) => ({
+        key: x.value,
+        label: x.value,
+        color: x.color,
+      }));
+    }
+    const options: VariableOption[] =
+      variable === JobProperty.tenure ? tenureValueOptions : rankValueOptions;
+    return options.map((x) => ({ key: x.label, label: x.label }));
   }
 }

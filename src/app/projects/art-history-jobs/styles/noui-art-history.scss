@@ -21,8 +21,10 @@
     border-radius: math.div($track-size, 2);
   }
 
+  // A step darker than the track, so a selected range reads without the
+  // bright highlight color
   .noUi-connect {
-    background: colors.$highlight-default;
+    background: colors.$alt-neutral-75;
   }
 
   .noUi-handle {
@@ -46,6 +48,14 @@
     color: unset;
     font-size: 0.85rem;
     background: transparent;
+  }
+
+  // noUiSlider gives the pips container a default height of 80px, which
+  // hangs below the slider and can cover nearby controls. Size it to the tick
+  // marks and let clicks pass through (the ticks aren't interactive).
+  .noUi-pips-horizontal {
+    height: auto;
+    pointer-events: none;
   }
 
   .noUi-pips {

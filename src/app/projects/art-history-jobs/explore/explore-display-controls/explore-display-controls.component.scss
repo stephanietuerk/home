@@ -1,0 +1,36 @@
+@use 'functions' as *;
+@use 'typography' as *;
+@use 'colors';
+
+:host {
+  display: block;
+}
+
+.display-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: grid(10);
+  row-gap: grid(4);
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: grid(3);
+}
+
+.control-label {
+  @include label-2xs-caps;
+  white-space: nowrap;
+}
+
+.control.years {
+  flex-grow: 1;
+  max-width: 420px;
+}
+
+.years-slider {
+  display: block;
+  flex-grow: 1;
+}
