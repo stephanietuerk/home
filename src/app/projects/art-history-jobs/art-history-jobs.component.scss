@@ -156,7 +156,8 @@
 }
 
 @include page.below(tokens.$narrow) {
+  // There's no margin to hold them, so they'd cover the content
   .scroll-to-container {
-    right: 0;
+    display: none;
   }
 }

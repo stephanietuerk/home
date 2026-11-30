@@ -13,11 +13,23 @@
   pointer-events: none;
 }
 
-// The overlay pane's left edge sits at the hovered x; shifting the tooltip
-// back by half its own width centers it (and its dashed line) on that x,
-// however wide the tooltip is.
+// How far the tooltip moves from the hovered x, where the overlay pane's left
+// edge sits: back by half its own width, so it's centered, unless that would
+// take it outside the window.
+$tooltip-offset: clamp(
+  #{tokens.$window-margin} - var(--tooltip-x),
+  -50%,
+  100vw - #{tokens.$window-margin} - 100% - var(--tooltip-x)
+);
+
+.summary-chart-tooltip.cdk-overlay-pane {
+  // Isn't squeezed as it nears the window's edge
+  flex-shrink: 0;
+  width: max-content;
+}
+
 .summary-chart-tooltip:not(.cdk-overlay-pane) {
-  transform: translateX(-50%);
+  transform: translateX($tooltip-offset);
 }
 
 .summary-chart-tooltip {
@@ -27,12 +39,17 @@
   pointer-events: none;
   display: flex;
   flex-direction: column;
-  max-width: tokens.$tooltip-max-width-large;
+  max-width: min(
+    #{tokens.$tooltip-max-width-large},
+    100vw - 2 * #{tokens.$window-margin}
+  );
 
   .tooltip-line {
     position: relative;
     border-left: tokens.$stroke dashed colors.$alt-neutral-75;
-    align-self: center;
+    align-self: flex-start;
+    // Stays on the hovered x, wherever the tooltip has moved
+    left: calc(-1 * #{$tooltip-offset});
     flex-grow: 1;
   }
 

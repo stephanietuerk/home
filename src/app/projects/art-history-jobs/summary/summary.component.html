@@ -1,7 +1,14 @@
 <p class="description">
-  Hover over the chart to see counts of jobs by fields for individual years.
-  Hover over a field in the table to see it on its own in the chart; click to
-  keep it there.
+  <span class="for-mouse">Hover over</span><span class="for-touch">Tap</span>
+  the chart to see counts of jobs by fields for individual years.
+  <span class="for-mouse"
+    >Hover over a field in the table to see it on its own in the chart; click to
+    retain that view.</span
+  >
+  <span class="for-touch"
+    >Tap a field in the table to see it on its own in the chart; tap it again to
+    see them all.</span
+  >
 </p>
 @if (summaryService.sortedTableData$ | async; as tableData) {
   <div class="summary-layout">

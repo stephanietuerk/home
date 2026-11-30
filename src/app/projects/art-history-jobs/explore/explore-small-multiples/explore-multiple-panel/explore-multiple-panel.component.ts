@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   signal,
@@ -83,6 +84,7 @@ export class ExploreMultiplePanelComponent {
   series = input.required<ExploreSeries>();
   context = input.required<ExplorePanelContext>();
 
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private chart = inject(VicChartConfigBuilder);
   private lines = inject(VicLinesConfigBuilder<JobDatum>);
   private xAxis = inject(VicXQuantitativeAxisConfigBuilder<Date>);
@@ -99,7 +101,8 @@ export class ExploreMultiplePanelComponent {
 
   chartConfig = this.chart
     .margin(this.margin)
-    .width(280)
+    // The most the chart can grow to; it otherwise fills its grid column
+    .width(560)
     .height(140)
     .resize({ width: true, height: false })
     .getConfig();
@@ -171,6 +174,7 @@ export class ExploreMultiplePanelComponent {
       .show(!!data)
       .linesPosition([
         {
+          overlayX: 'start',
           offsetX: data?.positionX,
           // The library places the tooltip's bottom edge at this point;
           // leave room for the hover dot
@@ -178,6 +182,14 @@ export class ExploreMultiplePanelComponent {
         },
       ])
       .getConfig();
+  });
+
+  /** The hovered point's position in the window, for the tooltip's styles */
+  tooltipX = computed(() => {
+    const data = this.tooltipData();
+    if (!data) return null;
+    const { left } = this.host.nativeElement.getBoundingClientRect();
+    return `${left + data.positionX}px`;
   });
 
   endValueLabel = computed(() =>

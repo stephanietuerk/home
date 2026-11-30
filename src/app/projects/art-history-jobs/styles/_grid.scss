@@ -16,6 +16,13 @@
   }
 }
 
+// Devices whose main input is a finger
+@mixin touch {
+  @media (pointer: coarse) {
+    @content;
+  }
+}
+
 // A label column the width of grid column 1, and everything else
 @mixin label-grid($row-gap) {
   display: grid;

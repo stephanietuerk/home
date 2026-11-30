@@ -26,6 +26,7 @@
       <svg:g
         vic-primary-marks-stacked-area
         [config]="vm.dataConfig"
+        [holdOnTap]="true"
         [vicStackedAreaHoverMoveActions]="hoverAndMoveActions"
         (vicStackedAreaHoverMoveOutput)="updateTooltipForNewOutput($event)"
       >
@@ -59,6 +60,7 @@
     <div
       *ngIf="tooltipData$ | async as tooltipData"
       class="summary-chart-tooltip"
+      [style.--tooltip-x]="tooltipX"
       [style.height.px]="
         tooltipData.svgHeight -
         vm.chartConfig.margin.top -

@@ -50,6 +50,11 @@
   .clear-highlight-button {
     @include type.link;
     @include type.caption;
+
+    @include page.touch {
+      padding: tokens.$touch-padding-y 0;
+      margin: calc(-1 * #{tokens.$touch-padding-y}) 0;
+    }
   }
 
   // One column of fields per page column, in alphabetical order down each
@@ -78,6 +83,11 @@
     break-inside: avoid;
     align-items: flex-start;
     transition: opacity tokens.$transition;
+
+    @include page.touch {
+      margin-bottom: 0;
+      padding: tokens.$touch-padding-y 0;
+    }
 
     &:focus-visible {
       outline: tokens.$focus-outline;

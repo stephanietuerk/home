@@ -71,6 +71,11 @@
     outline: tokens.$focus-outline;
     outline-offset: tokens.$focus-offset;
   }
+
+  @include page.touch {
+    padding-top: tokens.$touch-padding-y-small;
+    padding-bottom: tokens.$touch-padding-y-small;
+  }
 }
 
 // Unselected: outlined in the field's color; selected: filled
@@ -94,6 +99,10 @@
 .text-button {
   @include type.link;
   @include type.small;
+
+  @include page.touch {
+    padding: tokens.$touch-padding-y 0;
+  }
 }
 
 .filters {

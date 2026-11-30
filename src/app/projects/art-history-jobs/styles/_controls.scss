@@ -64,6 +64,11 @@
   display: block;
   min-width: 0;
 
+  @include page.touch {
+    --textbox-padding: #{tokens.$touch-padding-y} #{grid(1)}
+      #{tokens.$touch-padding-y} #{tokens.$control-padding-x};
+  }
+
   .expand-icon {
     display: block;
     height: tokens.$line-small;
@@ -103,5 +108,12 @@
   &:focus-visible {
     outline: tokens.$focus-outline;
     outline-offset: tokens.$focus-offset;
+  }
+
+  @include page.touch {
+    // iOS zooms in on inputs with smaller text
+    font-size: tokens.$size-body;
+    padding-top: tokens.$touch-padding-y;
+    padding-bottom: tokens.$touch-padding-y;
   }
 }

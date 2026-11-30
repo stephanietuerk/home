@@ -2,8 +2,10 @@
   class="job-rect"
   [class.is-hovered]="showTooltip"
   [class.is-highlighting]="schools.highlightedFields().length > 0"
-  (pointerenter)="showTooltip = true"
-  (pointerleave)="showTooltip = false"
+  (pointerenter)="onHover($event, true)"
+  (pointerleave)="onHover($event, false)"
+  (pointerup)="onPointerUp($event)"
+  #square
   cdkOverlayOrigin
   #origin="cdkOverlayOrigin"
 >
@@ -34,8 +36,9 @@
     },
   ]"
   (positionChange)="keepTooltipInWindow()"
+  (overlayOutsideClick)="onOutsideClick($event, square)"
   (detach)="showTooltip = false"
-  ><div class="job-tooltip-container"
+  ><div class="job-tooltip-container" (pointerup)="showTooltip = false"
     ><div class="tooltip">
       <div class="fields">
         @for (field of job.field; track field) {

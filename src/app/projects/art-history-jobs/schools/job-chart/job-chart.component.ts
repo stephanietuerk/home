@@ -34,6 +34,26 @@ export class JobChartComponent {
     public schools: SchoolsDataService
   ) {}
 
+  onHover(event: PointerEvent, isOver: boolean): void {
+    if (event.pointerType !== 'touch') {
+      this.showTooltip = isOver;
+    }
+  }
+
+  // Taps toggle the tooltip, since a touch "leaves" as soon as it ends. (A
+  // touch that turns into a scroll doesn't send pointerup.)
+  onPointerUp(event: PointerEvent): void {
+    if (event.pointerType === 'touch') {
+      this.showTooltip = !this.showTooltip;
+    }
+  }
+
+  onOutsideClick(event: MouseEvent, square: HTMLElement): void {
+    if (!square.contains(event.target as Node)) {
+      this.showTooltip = false;
+    }
+  }
+
   /**
    * Slides the tooltip sideways just enough to stay in the window. The styles
    * move the arrow back by the same amount, so it stays on the square. (The

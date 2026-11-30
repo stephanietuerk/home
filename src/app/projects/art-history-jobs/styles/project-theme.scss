@@ -75,6 +75,7 @@
     }
 
     .return-button {
+      min-height: tokens.$touch-size;
       @include type.small;
       padding: 0;
       align-self: center;
@@ -105,6 +106,11 @@
     .segment {
       @include type.small;
       padding: tokens.$segment-padding;
+
+      @include grid.touch {
+        padding-top: tokens.$touch-padding-y;
+        padding-bottom: tokens.$touch-padding-y;
+      }
     }
 
     .segment.selected {
@@ -112,8 +118,24 @@
     }
   }
 
+  // Instructions that differ by input
+  .for-touch {
+    display: none;
+  }
+
+  @include grid.touch {
+    .for-mouse {
+      display: none;
+    }
+
+    .for-touch {
+      display: inline;
+    }
+  }
+
   // A set width, so the tooltip isn't squeezed as it nears the window's edge
   .job-tooltip-pane {
+    flex-shrink: 0;
     width: tokens.$job-tooltip-width;
   }
 

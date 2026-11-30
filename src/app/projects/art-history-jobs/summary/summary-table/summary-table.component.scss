@@ -4,6 +4,7 @@
 @use 'typography' as *;
 @use 'functions' as *;
 @use 'colors';
+@use '../../styles/grid' as page;
 @use '../../styles/type';
 
 .table-component {
@@ -48,6 +49,10 @@
 
       &.sorted {
         @include type.label;
+      }
+
+      @include page.touch {
+        padding: tokens.$touch-padding-y 0;
       }
     }
 
@@ -128,6 +133,11 @@
 
       &.right {
         text-align: right;
+      }
+
+      @include page.touch {
+        padding-top: tokens.$touch-padding-y;
+        padding-bottom: tokens.$touch-padding-y;
       }
     }
   }

@@ -21,6 +21,7 @@
       <svg:g
         vic-primary-marks-lines
         [config]="linesConfig()"
+        [holdOnTap]="true"
         [vicLinesHoverMoveActions]="hoverActions"
         (vicLinesHoverMoveOutput)="tooltipData.set($event)"
       >
@@ -34,7 +35,10 @@
   <ng-template #tooltipTemplate>
     @if (tooltipData(); as data) {
       @let values = tooltipValues();
-      <div class="explore-panel-tooltip-content">
+      <div
+        class="explore-panel-tooltip-content"
+        [style.--tooltip-x]="tooltipX()"
+      >
         <p class="tooltip-year">{{ data.values.x }}</p>
         @if (values?.percent) {
           <p class="tooltip-percent">{{ values.percent }}</p>

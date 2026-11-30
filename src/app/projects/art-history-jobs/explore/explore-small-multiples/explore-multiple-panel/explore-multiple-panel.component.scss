@@ -87,8 +87,24 @@ app-explore-multiple-panel {
   pointer-events: none;
 }
 
+.explore-panel-tooltip.cdk-overlay-pane {
+  // Isn't squeezed as it nears the window's edge
+  flex-shrink: 0;
+  width: max-content;
+  max-width: none;
+}
+
 .explore-panel-tooltip-content {
   @include tooltip.box;
+  // The overlay's left edge is at the point. Center it there, unless that would
+  // take it outside the window.
+  transform: translateX(
+    clamp(
+      #{tokens.$window-margin} - var(--tooltip-x),
+      -50%,
+      100vw - #{tokens.$window-margin} - 100% - var(--tooltip-x)
+    )
+  );
   display: flex;
   flex-direction: column;
   gap: grid(0.5);

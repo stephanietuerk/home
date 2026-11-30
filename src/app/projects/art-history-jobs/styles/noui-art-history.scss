@@ -46,6 +46,17 @@
     }
   }
 
+  // A finger-sized area around the handle
+  .noUi-touch-area {
+    @media (pointer: coarse) {
+      $reach: math.div(tokens.$slider-touch-size, -2);
+      position: absolute;
+      inset: calc(50% + #{$reach});
+      width: tokens.$slider-touch-size;
+      height: tokens.$slider-touch-size;
+    }
+  }
+
   .noUi-tooltip {
     border: none;
     padding: 0;

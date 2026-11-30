@@ -4,11 +4,14 @@
     Institutions are displayed by country, and sorted by default by the total
     number of jobs per school. Each square in a chart represents one job.
     Squares are grey until you highlight a field: filter to one or more fields,
-    or hover over a field in the list below the filters, to color its jobs.
+    or <span class="for-mouse">hover over</span
+    ><span class="for-touch">tap</span> a field in the list below the filters,
+    to color its jobs.
   </p>
   <p class="description"
-    >Hover over a job to view information about its field(s), tenure status,
-    rank, and year listed.</p
+    ><span class="for-mouse">Hover over</span
+    ><span class="for-touch">Tap</span> a job to view information about its
+    field(s), tenure status, rank, and year listed.</p
   >
   <app-school-filters class="filters-component"></app-school-filters>
   <div class="legend-section">
@@ -16,7 +19,11 @@
     <div>
       <div class="legend-header">
         <p class="legend-hint">
-          Hover over a field to highlight its jobs; click to keep it highlighted
+          <span class="for-mouse"
+            >Hover over a field to highlight its jobs; click to retain the
+            highlight</span
+          >
+          <span class="for-touch">Tap a field to highlight its jobs</span>
         </p>
         @if (dataService.pinnedField()) {
           <button
@@ -28,7 +35,7 @@
           </button>
         }
       </div>
-      <div class="legend" (mouseleave)="dataService.setHoveredField(null)">
+      <div class="legend" (pointerleave)="onFieldHover($event, null)">
         @for (field of (dataService.state$ | async).field; track field) {
           <button
             type="button"
@@ -39,7 +46,7 @@
               !dataService.highlightedFields().includes(field)
             "
             [attr.aria-pressed]="dataService.pinnedField() === field"
-            (mouseenter)="dataService.setHoveredField(field)"
+            (pointerenter)="onFieldHover($event, field)"
             (click)="dataService.togglePinnedField(field)"
           >
             <span
@@ -94,7 +101,7 @@
                           : 0
                           : (isCountryExpanded(country.country)
                               ? undefined
-                              : initialSchoolCount);
+                              : initialSchoolCount());
                       track school.school
                     ) {
                       <div class="school-container">
@@ -123,14 +130,14 @@
                       </div>
                     }
                   </div>
-                  @if (country.jobsBySchool.length > initialSchoolCount) {
+                  @if (country.jobsBySchool.length > initialSchoolCount()) {
                     <button
                       type="button"
                       class="show-all-schools-button"
                       (click)="toggleCountryExpanded(country.country, $event)"
                     >
                       @if (isCountryExpanded(country.country)) {
-                        Show top {{ initialSchoolCount }} schools
+                        Show top {{ initialSchoolCount() }} schools
                       } @else {
                         Show all {{ country.jobsBySchool.length }} schools
                       }

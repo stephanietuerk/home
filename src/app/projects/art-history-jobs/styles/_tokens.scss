@@ -60,6 +60,12 @@ $slider-max-width: grid(120);
 $table-width: grid(108.5);
 $job-tooltip-width: grid(70);
 $tooltip-max-width-large: grid(85);
+$window-margin: grid(1); // closest a tooltip gets to the window's sides
+// Reaches no further past a slider's end than $page-margin-narrow
+$slider-touch-size: 2 * $page-margin-narrow;
+$touch-size: grid(11);
+$touch-padding-y: grid(2.5);
+$touch-padding-y-small: grid(2);
 $transition: 150ms ease;
 
 // ---- Type ----
