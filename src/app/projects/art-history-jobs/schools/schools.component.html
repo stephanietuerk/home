@@ -3,23 +3,50 @@
     >The charts below show jobs by institution across years in the dataset.
     Institutions are displayed by country, and sorted by default by the total
     number of jobs per school. Each square in a chart represents one job.
-    Squares are colored by listed field(s) for the position.
+    Squares are grey until you highlight a field: filter to one or more fields,
+    or hover over a field in the list below the filters, to color its jobs.
   </p>
   <p class="description"
     >Hover over a job to view information about its field(s), tenure status,
     rank, and year listed.</p
   >
   <app-school-filters class="filters-component"></app-school-filters>
-  <p class="legend-label">Displayed fields</p>
-  <div class="legend">
+  <div class="legend-header">
+    <p class="legend-label">Displayed fields</p>
+    <p class="legend-hint">
+      Hover over a field to highlight its jobs; click to keep it highlighted
+    </p>
+    @if (dataService.pinnedField()) {
+      <button
+        type="button"
+        class="clear-highlight-button"
+        (click)="dataService.clearPinnedField()"
+      >
+        Clear highlight
+      </button>
+    }
+  </div>
+  <div class="legend" (mouseleave)="dataService.setHoveredField(null)">
     @for (field of (dataService.state$ | async).field; track field) {
-      <div class="legend-item">
-        <div
+      <button
+        type="button"
+        class="legend-item"
+        [class.is-pinned]="dataService.pinnedField() === field"
+        [class.is-dimmed]="
+          dataService.highlightedFields().length > 0 &&
+          !dataService.highlightedFields().includes(field)
+        "
+        [attr.aria-pressed]="dataService.pinnedField() === field"
+        (mouseenter)="dataService.setHoveredField(field)"
+        (click)="dataService.togglePinnedField(field)"
+      >
+        <span
           class="legend-color"
+          aria-hidden="true"
           [style.background]="field | appColorForField"
-        ></div>
-        <p class="legend-text">{{ field }}</p>
-      </div>
+        ></span>
+        <span class="legend-text">{{ field }}</span>
+      </button>
     }
   </div>
   @if (dataService.dataBySchool$ | async; as countries) {
@@ -59,13 +86,22 @@
                 >
                   @for (school of country.jobsBySchool; track school.school) {
                     <div class="school-container">
-                      <h4
-                        class="school-name"
-                        [appSubstringHighlight]="
-                          (dataService.state$ | async).searchTerms
-                        "
-                        [string]="school.school"
-                      ></h4>
+                      @let jobCount = school | appSchoolJobCount;
+                      <div class="school-header">
+                        <h4
+                          class="school-name"
+                          [appSubstringHighlight]="
+                            (dataService.state$ | async).searchTerms
+                          "
+                          [string]="school.school"
+                        ></h4>
+                        <p class="school-job-count">
+                          <span class="school-job-count-number">{{
+                            jobCount
+                          }}</span>
+                          {{ jobCount === 1 ? 'job' : 'jobs' }}
+                        </p>
+                      </div>
                       <app-school-chart
                         class="school-chart"
                         [jobsByYear]="school.jobsByYear"

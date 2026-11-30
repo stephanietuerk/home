@@ -40,10 +40,35 @@
     gap: grid(6);
   }
 
-  .legend-label {
-    @include label-2xs-caps;
+  .legend-header {
+    display: flex;
+    align-items: baseline;
+    gap: grid(4);
     padding-top: grid(8);
     padding-bottom: grid(2);
+  }
+
+  .legend-label {
+    @include label-2xs-caps;
+  }
+
+  .legend-hint {
+    @include label-2xs;
+    @include font-sans-regular;
+    color: colors.$alt-neutral-55;
+  }
+
+  .clear-highlight-button {
+    @include label-2xs;
+    @include font-sans-regular;
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    color: colors.$highlight-default;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
   }
 
   // Divider before the charts, as under the Explore controls
@@ -56,9 +81,35 @@
   }
 
   .legend-item {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    margin-right: grid(4);
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
     display: inline-flex;
     align-items: flex-start;
-    padding-right: grid(4);
+    transition: opacity 150ms ease;
+
+    &:focus-visible {
+      outline: 2px solid colors.$highlight-default;
+      outline-offset: 2px;
+    }
+
+    // The field kept highlighted by a click
+    &.is-pinned .legend-text {
+      @include font-sans-medium;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    // Fields not currently highlighted in the charts
+    &.is-dimmed {
+      opacity: 0.4;
+    }
   }
 
   // Square, like the job squares in the charts
@@ -242,19 +293,38 @@
     justify-self: center;
   }
 
+  // Name on the left, job count on the right, both sitting on the bottom
+  // line so the charts below stay aligned
+  .school-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: grid(2);
+    height: grid(6);
+    padding-bottom: grid(1);
+  }
+
   .school-name {
     // Same style as the Explore panel names
     @include label-xs;
     line-height: 1.15;
-    padding-bottom: grid(1);
-    height: grid(6);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
+    min-width: 0;
 
     .highlight {
       background-color: colors.$highlight-search;
     }
+  }
+
+  .school-job-count {
+    @include label-2xs;
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: colors.$alt-neutral-55;
+  }
+
+  .school-job-count-number {
+    @include label-2xs(numeric);
+    color: colors.$text;
   }
 
   .no-schools-text {

@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ascending, descending } from 'd3';
 import { cloneDeep, isEqual } from 'lodash-es';
 import {
@@ -71,6 +72,29 @@ export class SchoolsDataService {
       searchTerms: [],
     });
   state$ = this.state.asObservable();
+
+  private hoveredField = signal<string | null>(null);
+  /** A field clicked in the legend; stays highlighted until cleared */
+  readonly pinnedField = signal<string | null>(null);
+  private selectedFields = toSignal(
+    this.state$.pipe(map((state) => state.field)),
+    { requireSync: true }
+  );
+  /**
+   * Fields whose jobs are drawn in color; every other job square is neutral.
+   * A field hovered in the legend wins, then a field clicked (pinned) in the
+   * legend, then the field filter unless it includes every field (in which
+   * case nothing is highlighted).
+   */
+  highlightedFields = computed<string[]>(() => {
+    const hovered = this.hoveredField();
+    if (hovered) return [hovered];
+    const selected = this.selectedFields();
+    const pinned = this.pinnedField();
+    // Ignore a pinned field the filter has since removed
+    if (pinned && selected.includes(pinned)) return [pinned];
+    return selected.length === this.fieldOptions.length ? [] : selected;
+  });
 
   constructor(public dataService: ArtHistoryDataService) {}
 
@@ -244,6 +268,18 @@ export class SchoolsDataService {
     const current = this.state.getValue();
     const updated = { ...current, [property]: selection };
     this.state.next(updated);
+  }
+
+  setHoveredField(field: string | null): void {
+    this.hoveredField.set(field);
+  }
+
+  togglePinnedField(field: string): void {
+    this.pinnedField.update((current) => (current === field ? null : field));
+  }
+
+  clearPinnedField(): void {
+    this.pinnedField.set(null);
   }
 
   updateSortOrder(selection: keyof typeof SchoolSort): void {

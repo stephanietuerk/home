@@ -28,9 +28,11 @@
   }
 }
 
-// The small grey label above a dropdown or input
+// The small grey label above a dropdown or input (and in tooltips). Regular
+// weight so it stays secondary to the value it labels.
 @mixin control-field-label {
   @include label-2xs;
+  @include font-sans-regular;
   display: block;
   padding-bottom: grid(1);
   color: colors.$alt-neutral-55;
