@@ -1,0 +1,52 @@
+<div class="panel">
+  <div class="panel-header">
+    <p class="panel-name">{{ series().name }}</p>
+    <p class="panel-values">
+      <span class="number">{{ endValueLabel() }}</span> in
+      {{ context().endYear }}
+      <span class="separator" aria-hidden="true">·</span>
+      <span class="number">{{ changeLabel() }}</span> vs.
+      {{ context().compareLabel }}
+    </p>
+  </div>
+  <vic-xy-chart [config]="chartConfig" class="panel-chart">
+    <ng-container svg-elements>
+      <svg:g vic-y-quantitative-axis [config]="yAxisConfig()"></svg:g>
+      <svg:g vic-x-quantitative-axis [config]="xAxisConfig()"></svg:g>
+      <svg:g
+        vic-quantitative-rules
+        class="panel-rule"
+        [config]="rulesConfig()"
+      ></svg:g>
+      <svg:g
+        vic-primary-marks-lines
+        [config]="linesConfig()"
+        [vicLinesHoverMoveActions]="hoverActions"
+        (vicLinesHoverMoveOutput)="tooltipData.set($event)"
+      >
+        <vic-html-tooltip
+          [config]="tooltipConfig()"
+          [template]="tooltipTemplate"
+        ></vic-html-tooltip>
+      </svg:g>
+    </ng-container>
+  </vic-xy-chart>
+  <ng-template #tooltipTemplate>
+    @if (tooltipData(); as data) {
+      @let values = tooltipValues();
+      <div class="explore-panel-tooltip-content">
+        <p class="tooltip-year">{{ data.values.x }}</p>
+        @if (values?.percent) {
+          <p class="tooltip-percent">{{ values.percent }}</p>
+        }
+        <p class="tooltip-count">
+          <span class="tooltip-number">{{ values?.count }}</span>
+          @if (values?.total) {
+            of <span class="tooltip-number">{{ values.total }}</span>
+          }
+          jobs
+        </p>
+      </div>
+    }
+  </ng-template>
+</div>

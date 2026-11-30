@@ -3,6 +3,7 @@
 @use 'functions' as *;
 @use 'typography' as *;
 @use 'colors';
+@use '../../styles/controls';
 
 .job-rect {
   width: 100%;
@@ -14,55 +15,71 @@
 .field-rect {
   flex-grow: 1;
   flex-shrink: 0;
-  background: var(--color, dodgerblue);
+  // Neutral unless this field is highlighted (filtered to, or hovered in the
+  // legend), in which case --color is the field's color
+  background: var(--color, #{colors.$alt-neutral-75});
+  transition: background-color 150ms ease;
 }
 
 .job-tooltip-container {
   $tt-outline-color: colors.$alt-neutral-85;
   $tt-background-color: rgba(white, 0.95);
-  max-width: 340px;
+  // Rendered in an overlay outside the project, so it doesn't inherit the
+  // project's label font
+  @include labels-sans;
+  max-width: 280px;
 
   .tooltip {
     background: $tt-background-color;
     border: 1px solid $tt-outline-color;
     border-radius: grid(1);
-    padding: grid(2);
-    line-height: 1;
+    padding: grid(2) grid(2.5);
 
     .year {
-      @include label-small;
-      padding-bottom: grid(2);
-      padding-top: grid(2);
+      @include label-2xs;
+      color: colors.$alt-neutral-55;
+      padding-bottom: grid(1.5);
+    }
+
+    // Field names in the text color, keyed by a square like the job squares
+    .field {
+      @include label-xs;
+      display: flex;
+      align-items: baseline;
+      gap: grid(1.5);
+      line-height: 1.25;
+      padding-bottom: grid(1);
+
+      &.last {
+        padding-bottom: grid(2);
+        margin-bottom: grid(1);
+        border-bottom: 1px solid colors.$alt-neutral-88;
+      }
+    }
+
+    .field-swatch {
+      flex-shrink: 0;
+      width: grid(2.5);
+      height: grid(2.5);
+      background: var(--color);
+      // Sit on the first line's text rather than its baseline
+      position: relative;
+      top: 1px;
     }
 
     .characteristic {
       padding-top: grid(1);
     }
 
+    // Same style as the labels above the filter dropdowns
     .characteristic .label {
-      padding-top: grid(1);
-      @include label-2xs-caps;
-      @include font-sans-light;
-      font-size: 0.7rem;
+      @include controls.control-field-label;
+      padding-bottom: grid(0.5);
     }
 
     .characteristic .value {
-      @include body-xs;
-      letter-spacing: 0.005rem;
-    }
-
-    .field {
-      @include font-mono-standard-semibold;
-      font-size: 0.95rem;
-      color: var(--color, dodgerblue);
-      font-weight: 500;
-      padding-bottom: grid(1);
-      line-height: 1;
-
-      &.last {
-        padding-bottom: grid(2);
-        border-bottom: 1px solid colors.$alt-neutral-55;
-      }
+      @include body-2xs;
+      line-height: 1.3;
     }
   }
 

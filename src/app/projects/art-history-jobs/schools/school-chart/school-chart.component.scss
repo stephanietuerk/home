@@ -16,12 +16,24 @@
 }
 
 .year {
+  position: relative;
   width: 16px;
   flex-shrink: 0;
   border-bottom: 1px solid colors.$alt-neutral-75;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+
+  // A short tick below the baseline every five years (2015, 2020, ...)
+  &.is-tick-year::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -5px;
+    width: 1px;
+    height: 4px;
+    background: colors.$alt-neutral-75;
+  }
 }
 
 .job {
@@ -30,7 +42,9 @@
 }
 
 .years-readout {
+  @include label-2xs;
   display: flex;
   justify-content: space-between;
-  @include label-2xs;
+  // Room for the five-year ticks
+  padding-top: 5px;
 }

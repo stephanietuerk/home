@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 %ligatures {
   font-variant-ligatures: common-ligatures;
   -moz-font-feature-settings: 'liga', 'clig';
@@ -109,6 +111,73 @@ $expressive-mono: 1;
   @include font-sans(900);
 }
 
+// ---- Font roles ----
+// Styles that have a job (labels, numbers) take their font from a role
+// instead of naming a family, so a project or section can change what all of
+// its labels look like in one place:
+//
+//   .some-project { @include labels-sans; }
+//
+// The roles have no global default. Unset, --font-label and --font-numeric
+// fall back to --font-mono where they're used, so they still follow theme
+// overrides of --font-mono (see themes/_project-themes.scss).
+//
+// Red Hat Text and Recursive name their weights differently (sans "medium" is
+// wght 600, mono "medium" is 500), so each role carries its own weights.
+// Recursive-only axes (CASL, MONO, slnt) are ignored by Red Hat Text.
+
+$_role-defaults: (
+  label: (
+    medium: 500,
+    bold: 700,
+  ),
+  numeric: (
+    medium: 500,
+    bold: 700,
+  ),
+);
+
+@mixin font-role($role, $weight) {
+  $default-weight: map.get($_role-defaults, $role, $weight);
+  @extend %ligatures;
+  font-family:
+    var(--font-#{$role}, var(--font-mono, 'Recursive')), system-ui, sans-serif;
+  font-variation-settings:
+    'wght' var(--font-#{$role}-wght-#{$weight}, #{$default-weight}),
+    'CASL' var(--font-variation-casl, $standard-casl),
+    'MONO' var(--font-variation-mono, $standard-mono),
+    'slnt' var(--font-variation-slnt, $standard-slnt);
+}
+
+@mixin font-label-medium {
+  @include font-role(label, medium);
+}
+
+@mixin font-label-bold {
+  @include font-role(label, bold);
+}
+
+@mixin font-numeric-medium {
+  @include font-role(numeric, medium);
+}
+
+@mixin font-numeric-bold {
+  @include font-role(numeric, bold);
+}
+
+// Include in a selector to set that scope's labels in sans or mono.
+@mixin labels-sans {
+  --font-label: var(--font-sans);
+  --font-label-wght-medium: 600;
+  --font-label-wght-bold: 800;
+}
+
+@mixin labels-mono {
+  --font-label: var(--font-mono);
+  --font-label-wght-medium: 500;
+  --font-label-wght-bold: 700;
+}
+
 @mixin display-large {
   @include font-mono-expressive-regular;
   font-size: 4.75rem;
@@ -208,116 +277,119 @@ $expressive-mono: 1;
 }
 
 // Labels
-@mixin label-large {
-  @include font-mono-standard-medium;
+// Each label style takes an optional font role. Labels use the label role;
+// numbers set in a label size pass `numeric` so they stay mono when a scope
+// switches its labels to sans, e.g. `@include label-xs-prominent(numeric);`
+@mixin label-large($role: label) {
+  @include font-role($role, medium);
   font-size: 1.17rem;
   letter-spacing: 0.015rem;
   line-height: 1.25rem;
 }
 
-@mixin label-large-prominent {
-  @include label-large;
-  @include font-mono-standard-bold;
+@mixin label-large-prominent($role: label) {
+  @include label-large($role);
+  @include font-role($role, bold);
 }
 
-@mixin label-large-caps {
-  @include label-large;
+@mixin label-large-caps($role: label) {
+  @include label-large($role);
   text-transform: uppercase;
 }
 
-@mixin label-large-caps-prominent {
-  @include label-large-caps;
-  @include font-mono-standard-bold;
+@mixin label-large-caps-prominent($role: label) {
+  @include label-large-caps($role);
+  @include font-role($role, bold);
 }
 
-@mixin label-medium {
-  @include font-mono-standard-medium;
+@mixin label-medium($role: label) {
+  @include font-role($role, medium);
   font-size: 1rem;
   letter-spacing: 0.03rem;
   line-height: 1rem;
 }
 
-@mixin label-medium-prominent {
-  @include label-medium;
-  @include font-mono-standard-bold;
+@mixin label-medium-prominent($role: label) {
+  @include label-medium($role);
+  @include font-role($role, bold);
 }
 
-@mixin label-medium-caps {
-  @include label-medium;
+@mixin label-medium-caps($role: label) {
+  @include label-medium($role);
   text-transform: uppercase;
 }
 
-@mixin label-medium-caps-prominent {
-  @include label-medium-caps;
-  @include font-mono-standard-bold;
+@mixin label-medium-caps-prominent($role: label) {
+  @include label-medium-caps($role);
+  @include font-role($role, bold);
 }
 
-@mixin label-small {
-  @include font-mono-standard-medium;
+@mixin label-small($role: label) {
+  @include font-role($role, medium);
   font-size: 0.92rem;
   letter-spacing: 0.03rem;
   line-height: 1rem;
 }
 
-@mixin label-small-prominent {
-  @include label-small;
-  @include font-mono-standard-bold;
+@mixin label-small-prominent($role: label) {
+  @include label-small($role);
+  @include font-role($role, bold);
 }
 
-@mixin label-small-caps {
-  @include label-small;
+@mixin label-small-caps($role: label) {
+  @include label-small($role);
   text-transform: uppercase;
 }
 
-@mixin label-small-caps-prominent {
-  @include label-small-caps;
-  @include font-mono-standard-bold;
+@mixin label-small-caps-prominent($role: label) {
+  @include label-small-caps($role);
+  @include font-role($role, bold);
 }
 
-@mixin label-xs {
-  @include font-mono-standard-medium;
+@mixin label-xs($role: label) {
+  @include font-role($role, medium);
   font-size: 0.83rem;
   letter-spacing: 0.015rem;
   line-height: 0.875rem;
 }
 
-@mixin label-xs-prominent {
-  @include label-xs;
-  @include font-mono-standard-bold;
+@mixin label-xs-prominent($role: label) {
+  @include label-xs($role);
+  @include font-role($role, bold);
 }
 
-@mixin label-xs-caps {
-  @include label-xs;
+@mixin label-xs-caps($role: label) {
+  @include label-xs($role);
   letter-spacing: 0.05rem;
   text-transform: uppercase;
 }
 
-@mixin label-xs-caps-prominent {
-  @include label-xs-caps;
-  @include font-mono-standard-bold;
+@mixin label-xs-caps-prominent($role: label) {
+  @include label-xs-caps($role);
+  @include font-role($role, bold);
 }
 
-@mixin label-2xs {
-  @include font-mono-standard-medium;
+@mixin label-2xs($role: label) {
+  @include font-role($role, medium);
   font-size: 0.75rem;
   letter-spacing: 0.015rem;
   line-height: 0.75rem;
 }
 
-@mixin label-2xs-prominent {
-  @include label-2xs;
-  @include font-mono-standard-bold;
+@mixin label-2xs-prominent($role: label) {
+  @include label-2xs($role);
+  @include font-role($role, bold);
 }
 
-@mixin label-2xs-caps {
-  @include label-2xs;
+@mixin label-2xs-caps($role: label) {
+  @include label-2xs($role);
   letter-spacing: 0.05rem;
   text-transform: uppercase;
 }
 
-@mixin label-2xs-caps-prominent {
-  @include label-2xs-caps;
-  @include font-mono-standard-bold;
+@mixin label-2xs-caps-prominent($role: label) {
+  @include label-2xs-caps($role);
+  @include font-role($role, bold);
 }
 
 // TRANSLATIONS

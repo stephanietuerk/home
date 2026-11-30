@@ -1,0 +1,31 @@
+@if (vm$ | async; as vm) {
+  <div class="display-controls">
+    <div class="control">
+      <span class="control-label" id="explore-value-label">Show</span>
+      <app-segmented-control
+        ariaLabel="Show values as"
+        [options]="valueTypeOptions"
+        [value]="vm.valueType"
+        (valueChange)="dataService.updateSelections({ valueType: $event })"
+      ></app-segmented-control>
+    </div>
+    <div class="control">
+      <span class="control-label">Change from</span>
+      <app-segmented-control
+        ariaLabel="Measure change from"
+        [options]="vm.changeOptions"
+        [value]="vm.changeIsAverage"
+        (valueChange)="
+          dataService.updateSelections({ changeIsAverage: $event })
+        "
+      ></app-segmented-control>
+    </div>
+    <div class="control years">
+      <span class="control-label" id="explore-years-label">Years</span>
+      <app-years-selection
+        class="years-slider"
+        aria-labelledby="explore-years-label"
+      ></app-years-selection>
+    </div>
+  </div>
+}

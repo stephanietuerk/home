@@ -1,3 +1,5 @@
+@use 'vars' as *;
+
 :host {
   position: absolute;
   top: 100%;
@@ -23,6 +25,11 @@
   border-bottom-right-radius: var(--combobox-border-radius);
   max-height: var(--listbox-max-height);
   overflow-y: auto;
+}
+
+// Themeable scrollbar width; defaults to the site-wide scrollbar width
+.listbox::-webkit-scrollbar {
+  width: var(--listbox-scrollbar-width, #{$vertical-scrollbar-thickness});
 }
 
 .listbox:not(.open) {

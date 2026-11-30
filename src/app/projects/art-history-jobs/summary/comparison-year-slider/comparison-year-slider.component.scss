@@ -4,16 +4,8 @@ app-comparison-year-slider {
   display: block;
 }
 
-// The shared slider styles add generous vertical margin for the Explore
-// section; the summary controls row needs it tighter.
+// Equal space above (year label) and below (ticks) the track, so the track
+// sits at the slider's vertical middle and lines up with its row label
 .noUi-art-history.noUi-comparison-year.noUi-target {
-  margin: grid(6) grid(2) grid(2) grid(2);
-}
-
-// noUiSlider gives the pips container a default height of 80px, which hangs
-// below the slider and covered the table's sortable headers. Size it to the
-// tick marks and let clicks pass through (the ticks aren't interactive).
-.noUi-comparison-year .noUi-pips-horizontal {
-  height: auto;
-  pointer-events: none;
+  margin: grid(5) grid(2);
 }

@@ -12,6 +12,8 @@ export interface JobDatum {
   [JobProperty.rank]: string[] | string;
   count: number;
   percent?: number;
+  /** Explore: the job count the percent is taken of (set in percent mode) */
+  total?: number;
 }
 
 export interface JobTableDatum {

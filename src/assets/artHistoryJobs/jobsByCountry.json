@@ -6202,7 +6202,7 @@
                 "field": [
                   "African / African Diaspora Art",
                   "Latin American Art",
-                  "African / African Diaspora Art"
+                  "North American Art"
                 ]
               },
               {
@@ -11616,8 +11616,8 @@
                 "rank": ["assistant_prof"],
                 "field": [
                   "Modern / Contemporary Art",
-                  "Modern / Contemporary Art",
-                  "Modern / Contemporary Art"
+                  "North American Art",
+                  "Latin American Art"
                 ]
               }
             ]
@@ -19521,7 +19521,7 @@
                   "African / African Diaspora Art",
                   "Ancient Art",
                   "Asian / Asian Diaspora Art",
-                  "Asian / Asian Diaspora Art"
+                  "Middle Eastern / Islamic Art"
                 ]
               },
               {
@@ -21940,7 +21940,6 @@
                 "tenure": "Tenure track",
                 "rank": ["associate_prof, full_prof"],
                 "field": [
-                  "Early Modern / Renaissance / Eighteenth & Nineteenth Century Art",
                   "Early Modern / Renaissance / Eighteenth & Nineteenth Century Art"
                 ]
               }

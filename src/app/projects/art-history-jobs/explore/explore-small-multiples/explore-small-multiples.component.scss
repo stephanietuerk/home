@@ -1,0 +1,47 @@
+@use 'functions' as *;
+@use 'typography' as *;
+@use 'colors';
+
+:host {
+  display: block;
+}
+
+.grid-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: grid(2) grid(6);
+  padding-bottom: grid(4);
+}
+
+.grid-title {
+  @include label-2xs-caps;
+  line-height: 1.3;
+}
+
+.grid-key {
+  @include label-2xs;
+  display: flex;
+  align-items: center;
+  gap: grid(1.5);
+  color: colors.$alt-neutral-55;
+
+  .key-rule line {
+    stroke: colors.$alt-neutral-65;
+    stroke-dasharray: 3 3;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  column-gap: grid(6);
+  row-gap: grid(8);
+}
+
+.empty-message {
+  @include body-2xs;
+  color: colors.$alt-neutral-55;
+  padding: grid(8) 0;
+}

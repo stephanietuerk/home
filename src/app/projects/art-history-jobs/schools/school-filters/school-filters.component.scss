@@ -1,298 +1,89 @@
-@use 'vars' as *;
-@use 'placeholders' as *;
 @use 'functions' as *;
-@use 'colors';
 @use 'typography' as *;
+@use 'colors';
+@use '../../styles/controls';
 
-.schools-filters-encapsulation-container {
-  display: flex;
-  flex-direction: column;
+// Encapsulation is None for this component (the combobox internals need
+// styling), so everything is scoped under .school-filters.
+.school-filters {
+  @include controls.controls-grid;
 
-  .container-title {
-    @include font-sans-medium;
-    text-transform: uppercase;
-    letter-spacing: 0.1rem;
-    font-size: 0.9rem;
-    padding-bottom: grid(2);
+  // Each row's label and control share the parent grid's columns
+  .filter-row {
+    display: contents;
   }
 
-  .selectors-container {
+  .row-label {
+    @include controls.controls-row-label;
+  }
+
+  .search {
+    position: relative;
+    width: fit-content;
+
+    @media screen and (max-width: 640px) {
+      width: 100%;
+    }
+  }
+
+  .search-input {
+    @include controls.control-text-input;
+
+    // Room for the clear button (in & {} so it applies after the mixin's
+    // nested rules without a Sass mixed-declarations warning)
+    & {
+      padding-right: grid(8);
+    }
+  }
+
+  .clear-search-button {
+    position: absolute;
+    top: 50%;
+    right: grid(1);
+    transform: translateY(-50%);
     display: flex;
-    background: colors.$neutral-97;
-    padding: grid(3);
-    border-radius: grid(1);
+    padding: 0;
+    border: none;
+    background: none;
+    color: colors.$alt-neutral-55;
+    cursor: pointer;
 
-    @media screen and (max-width: 1079px) {
-      flex-direction: column-reverse;
-
-      .filters-container {
-        padding-left: 0;
-
-        .filters-row {
-          flex-wrap: wrap;
-        }
-
-        .fields-combobox,
-        .tenure-combobox,
-        .rank-combobox {
-          flex-grow: 1;
-        }
-      }
-
-      .search-sort-container {
-        border-right: none;
-        border-top: 1px solid colors.$alt-neutral-85;
-        display: flex;
-        flex-direction: row;
-        padding-top: grid(2);
-        margin-top: grid(3);
-        gap: grid(4);
-
-        @media screen and (max-width: 550px) {
-          gap: grid(2);
-          flex-direction: column;
-        }
-      }
-
-      .search-feature {
-        flex-basis: 65%;
-
-        .search-input {
-          height: 38px;
-        }
-      }
-
-      .sort-container {
-        flex-basis: 35%;
-        display: flex;
-        flex-direction: column;
-        padding-top: 0;
-        flex-grow: 1;
-      }
-
-      .sort-selection {
-        width: 100%;
-      }
+    &:hover {
+      color: colors.$text;
     }
 
-    @media screen and (min-width: 1080px) {
-      .filters-container {
-        padding-left: grid(4);
-      }
-
-      .search-sort-container {
-        padding-right: grid(4);
-        border-right: 1px solid colors.$alt-neutral-85;
-      }
+    .clear-icon {
+      display: block;
+      transform: scale(0.75);
     }
   }
 
-  .search-sort-container {
-    flex-grow: 1;
-  }
-
-  .filters-container {
+  .filters {
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: grid(4) grid(6);
   }
 
-  .selection-label {
-    @include label-small;
-    padding-bottom: grid(1);
-    line-height: 1.2;
-  }
+  .filter-combobox {
+    @include controls.filter-combobox;
 
-  .filters-row {
-    display: flex;
-    flex-direction: row;
-    gap: grid(3);
-  }
-
-  .search-feature {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-
-    .search-input-container {
-      display: flex;
-      align-items: center;
-      position: relative;
-    }
-
-    .search-input {
-      @include font-sans-regular;
-      font-size: 1rem;
-      height: 42px;
-      padding: grid(1) grid(2);
-      border: 1px solid colors.$neutral-90;
-      border-radius: grid(1);
-      flex-grow: 1;
-
-      &::placeholder {
-        @include font-sans-light;
-        font-size: 1rem;
-        flex-grow: 1;
-        color: colors.$neutral-70;
-        font-style: italic;
-        opacity: 1;
-      }
-
-      &:focus {
-        border: 1px solid colors.$neutral-80;
-        outline: none;
-
-        &::placeholder {
-          color: colors.$neutral-60;
-        }
-      }
-
-      &:hover {
-        outline: none;
-        border: 1px solid colors.$neutral-80;
-
-        &::placeholder {
-          color: colors.$alt-neutral-55;
-        }
-      }
-    }
-
-    .clear-search-button {
-      position: absolute;
-      right: grid(2);
-      top: 7px;
-      color: colors.$neutral-40;
-    }
-  }
-
-  .fields-combobox,
-  .tenure-combobox,
-  .rank-combobox {
-    @extend %combobox-styles;
-    min-width: 220px;
-
-    .combobox-label {
-      display: flex;
-      justify-content: space-between;
-      padding-bottom: grid(1);
-      line-height: 1;
-
-      .dropdown-label {
-        // @extend %typography-ui-label-sm-semibold;
-        padding-right: grid(2);
-        @include font-sans-regular;
-        text-transform: uppercase;
-        letter-spacing: 0.1rem;
-        font-size: 0.8rem;
-      }
-
-      .available-count {
-        text-align: right;
-      }
-    }
-
-    .combobox-textbox {
-      padding: grid(2);
-
-      .textbox-label {
-        line-height: 1.2;
-      }
-    }
-
-    .textbox-icon {
-      transition: all 100ms ease-in-out;
-      transform-origin: 14px 12px;
-
-      &.open {
-        rotate: 90deg;
-      }
-    }
-
-    .expand-icon {
-      position: relative;
-      left: grid(1);
+    // Multi-select: the checkbox already shows what's selected
+    & {
+      --listbox-option-selected-background: transparent;
     }
 
     .icon.checkbox {
-      transform: scale(0.9);
+      display: block;
+      transform: scale(0.8);
+      color: colors.$text;
     }
 
-    .option-container {
-      padding-left: grid(2);
-
-      .option-label {
-        padding: grid(2);
-        line-height: 1;
-      }
+    .icon.checkbox.unselected {
+      color: colors.$alt-neutral-65;
     }
   }
 
-  .sort-container {
-    display: flex;
-    align-items: baseline;
-    padding-top: grid(4);
-    // flex-direction: column;
-    // justify-content: space-between;
-
-    .selection-label {
-      white-space: nowrap;
-      padding-right: grid(3);
-      font-size: 0.9rem;
-    }
-  }
-
-  .sort-selection {
-    display: flex;
-    font-size: 0.9rem;
-    border: 1px solid colors.$alt-neutral-88;
-    flex-grow: 1;
-    overflow: visible;
-
-    &:hover {
-      border: 1px solid colors.$alt-neutral-75;
-    }
-
-    .arrow-icon {
-      transform: scale(0.55);
-      position: relative;
-      top: -2px;
-      width: 8px;
-    }
-
-    .mat-button-toggle {
-      display: flex;
-      flex-direction: column;
-      background: white;
-      flex-grow: 1;
-
-      &:first-child {
-        border-top-left-radius: grid(1);
-        border-bottom-left-radius: grid(1);
-      }
-
-      &:last-child {
-        border-top-right-radius: grid(1);
-        border-bottom-right-radius: grid(1);
-      }
-
-      &:not(:last-child) {
-        border-right: 1px solid colors.$alt-neutral-88;
-      }
-
-      &.sort-option.cdk-keyboard-focused {
-        @extend %focus-ring-style;
-      }
-    }
-
-    .mat-button-toggle-checked {
-      background: rgba(colors.$text, 0.5);
-      background: colors.$highlight-default;
-      color: white;
-    }
-
-    .mat-button-toggle-button {
-      flex-grow: 1;
-    }
+  .filter-label {
+    @include controls.control-field-label;
   }
 }

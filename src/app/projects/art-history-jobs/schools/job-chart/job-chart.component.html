@@ -8,7 +8,11 @@
   @for (field of job.field; track field) {
     <div
       class="field-rect"
-      [style.--color]="field | appColorForField"
+      [style.--color]="
+        schools.highlightedFields().includes(field)
+          ? (field | appColorForField)
+          : null
+      "
       [attr.aria-label]="'field is ' + field"
     ></div>
   }
@@ -35,15 +39,16 @@
           class="field"
           [class.last]="$last"
           [style.--color]="field | appColorForField"
-          >{{ field }}</p
         >
+          <span class="field-swatch" aria-hidden="true"></span>{{ field }}
+        </p>
       }
       <div class="tenure characteristic"
-        ><p class="label">tenure status</p
+        ><p class="label">Tenure status</p
         ><p class="value">{{ job.tenure }}</p></div
       >
       <div class="rank characteristic"
-        ><p class="label">rank</p
+        ><p class="label">Rank</p
         ><p class="value">
           @for (rank of job.rank; track $index) {
             <span>{{ rank }}</span>

@@ -8,10 +8,10 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { debounceTime, fromEvent } from 'rxjs';
 import { SearchUtilities } from 'src/app/core/utilities/search.util';
 import { ComboboxModule } from '../../../../shared/components/combobox/combobox.module';
+import { SegmentedControlComponent } from '../../../../shared/components/segmented-control/segmented-control.component';
 import { SvgIconComponent } from '../../../../shared/components/svg-icon/svg-icon.component';
 import {
   SchoolSort,
@@ -23,8 +23,8 @@ import {
   selector: 'app-school-filters',
   imports: [
     CommonModule,
-    MatButtonToggleModule,
     ComboboxModule,
+    SegmentedControlComponent,
     SvgIconComponent,
   ],
   templateUrl: './school-filters.component.html',

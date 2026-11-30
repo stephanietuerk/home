@@ -2,6 +2,7 @@
 @use 'placeholders' as *;
 @use 'functions' as *;
 @use 'typography' as *;
+@use 'colors';
 
 :host {
   flex-grow: 1;
@@ -26,37 +27,20 @@
 }
 
 .interactive-section {
-  padding: grid(4) 0;
-  margin-top: grid(4);
-}
-
-.charts-container {
-  display: flex;
-  padding-top: grid(12);
-
-  @media screen and (max-width: 760px) {
-    flex-direction: column;
-
-    .change-chart-component {
-      padding-top: grid(6);
-    }
-  }
-}
-
-.time-range-chart-component {
-  $chart-width: 65%;
   display: flex;
   flex-direction: column;
-  flex-basis: $chart-width;
-  flex-shrink: 1;
-  min-width: $chart-width;
+  align-self: center;
+  width: 100%;
+  max-width: calc(700px + #{grid(14)} + 440px);
+  padding-top: grid(4);
 }
 
-.change-chart-component {
-  $chart-width: 35%;
-  display: flex;
-  flex-direction: column;
-  flex-basis: $chart-width;
-  flex-shrink: 1;
-  min-width: $chart-width;
+.display-controls {
+  margin-top: grid(8);
+  padding-bottom: grid(3);
+  border-bottom: 1px solid colors.$alt-neutral-88;
+}
+
+.small-multiples {
+  padding-top: grid(6);
 }

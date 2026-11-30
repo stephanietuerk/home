@@ -6,6 +6,7 @@ import { VicHtmlTooltipModule } from '../../../../shared/components/viz/tooltips
 import { JobsBySchoolDatum } from '../../art-history-data.model';
 import { ColorForFieldPipe } from '../../art-history-fields.pipe';
 import { ArtHistoryFieldsService } from '../../art-history-fields.service';
+import { SchoolsDataService } from '../schools-data.service';
 
 @Component({
   selector: 'app-job-chart',
@@ -25,5 +26,8 @@ export class JobChartComponent {
   @Input() isFirstColumn: boolean;
   showTooltip: boolean = false;
 
-  constructor(public fieldsService: ArtHistoryFieldsService) {}
+  constructor(
+    public fieldsService: ArtHistoryFieldsService,
+    public schools: SchoolsDataService
+  ) {}
 }

@@ -1,32 +1,75 @@
-@if (dataService.selections$ | async; as selected) {
-  <div class="explore-selections-container">
-    <p class="container-title">{{ exploreSelections.label }}</p>
-    <app-tabs (tabChange)="handleTabChange($event)" class="measure-tabs">
-      @for (selection of exploreSelections.selections; track $index) {
-        <app-tab-item
-          [isActive]="displayedTab() === selection.value"
-          [value]="selection.value"
-        >
-          <app-tab-label
-            ><p>{{ selection.label }}</p></app-tab-label
-          ><app-tab-body>
-            @if (displayedTab() === 'fields') {
-              <app-fields-tab-body></app-fields-tab-body>
-            }
-            @if (displayedTab() === 'tenure') {
-              <app-tenure-tab-body></app-tenure-tab-body>
-            }
-            @if (displayedTab() === 'rank') {
-              <app-rank-tab-body></app-rank-tab-body>
-            }
-            @if (displayedTab() === 'dataType') {
-              <app-value-type-tab-body></app-value-type-tab-body>
-            }
-            @if (displayedTab() === 'timeRange') {
-              <app-time-range-tab-body></app-time-range-tab-body>
-            }</app-tab-body
-        ></app-tab-item>
-      }
-    </app-tabs>
+@if (vm$ | async; as vm) {
+  <div class="explore-selections">
+    <div class="selection-row">
+      <span class="row-label" id="explore-compare-label">Compare</span>
+      <app-segmented-control
+        ariaLabel="Compare by"
+        [options]="compareOptions"
+        [value]="vm.compareBy"
+        (valueChange)="dataService.setCompareBy($event)"
+      ></app-segmented-control>
+    </div>
+    <div class="selection-row">
+      <span class="row-label">{{ vm.valuesLabel }}</span>
+      <div class="values">
+        <div class="chips" role="group" [attr.aria-label]="vm.valuesLabel">
+          @for (option of vm.valueOptions; track option.key) {
+            <button
+              type="button"
+              class="chip"
+              [class.selected]="vm.selectedValues.includes(option.key)"
+              [attr.aria-pressed]="vm.selectedValues.includes(option.key)"
+              [style.--swatch-color]="option.color"
+              (click)="toggleValue(vm, option.key)"
+            >
+              @if (option.color) {
+                <span class="chip-swatch" aria-hidden="true"></span>
+              }
+              {{ option.label }}
+            </button>
+          }
+        </div>
+        <div class="value-actions">
+          <button
+            type="button"
+            class="text-button"
+            (click)="selectAllValues(vm)"
+          >
+            Select all
+          </button>
+          <button type="button" class="text-button" (click)="clearValues(vm)">
+            Clear
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="selection-row">
+      <span class="row-label">Filter by</span>
+      <div class="filters">
+        @for (filter of vm.filters; track filter.variable) {
+          <app-combobox class="filter-combobox">
+            <app-combobox-label>
+              <span class="filter-label">{{ filter.label }}</span>
+            </app-combobox-label>
+            <app-textbox>
+              <app-svg-icon
+                name="chevron-right"
+                class="expand-icon"
+                boxIcon
+              ></app-svg-icon>
+            </app-textbox>
+            <app-listbox (valueChanges)="setFilter(filter.variable, $event)">
+              @for (option of filter.options; track option.key) {
+                <app-listbox-option
+                  [value]="option.key"
+                  [selected]="option.key === filter.selected"
+                  >{{ option.label }}</app-listbox-option
+                >
+              }
+            </app-listbox>
+          </app-combobox>
+        }
+      </div>
+    </div>
   </div>
 }

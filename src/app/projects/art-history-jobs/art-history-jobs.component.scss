@@ -5,6 +5,8 @@
 @use 'typography' as *;
 
 :host {
+  // Labels in sans, numbers in mono (see font roles in typography.scss)
+  @include labels-sans;
   --max-section-width: 1240px;
   --max-text-width: 720px;
   margin: 0 auto;
@@ -101,6 +103,8 @@
   width: 100%;
 }
 
+.section.explore,
+.section-component.explore,
 .section.schools,
 .section-component.schools {
   width: 100%;

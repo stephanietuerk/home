@@ -1,69 +1,111 @@
-@use 'sass:color';
-@use 'vars' as *;
-@use 'placeholders' as *;
 @use 'functions' as *;
 @use 'typography' as *;
 @use 'colors';
+@use '../../styles/controls';
 
-.explore-selections-container {
+:host {
+  display: block;
+}
+
+.explore-selections {
+  @include controls.controls-grid;
+}
+
+// Each row's label and control share the parent grid's columns
+.selection-row {
+  display: contents;
+}
+
+.row-label {
+  @include controls.controls-row-label;
+}
+
+.values {
   display: flex;
   flex-direction: column;
+  gap: grid(2);
+}
 
-  .container-title {
-    @include font-sans-medium;
-    text-transform: uppercase;
-    letter-spacing: 0.1rem;
-    font-size: 0.9rem;
-  }
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: grid(1.5);
+}
 
-  .tab-list {
-    display: flex;
-    justify-content: space-evenly;
-    margin-bottom: grid(2);
-  }
+.chip {
+  @include body-2xs;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: grid(1.5);
+  line-height: 1.2;
+  padding: grid(1) grid(2);
+  border: 1px solid colors.$alt-neutral-85;
+  border-radius: grid(1);
+  background: white;
+  color: colors.$alt-neutral-55;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
 
-  .tab-label-container {
-    flex-grow: 1;
-    padding: grid(2) grid(2) grid(1) grid(2);
-    border-bottom: 2px solid transparent;
-    transition: border-bottom 0.25s ease-in-out;
-    cursor: pointer;
-
-    &:last-child {
-      padding-right: 0;
-    }
-
-    &:hover {
-      border-bottom: 2px solid colors.$text;
-    }
-
-    &.active {
-      border-bottom: 2px solid colors.$highlight-default;
-
-      .tab-label {
-        color: colors.$highlight-default;
-        @include font-mono-standard-semibold;
-      }
-    }
-  }
-
-  .tab-label {
-    @include label-large;
+  &:hover {
+    border-color: colors.$alt-neutral-65;
     color: colors.$text;
-    transition: all 0.2s;
-
-    @media screen and (max-width: 760px) {
-      font-size: 1rem;
-    }
-
-    @media screen and (max-width: 500px) {
-      font-size: 0.875rem;
-    }
   }
 
-  .tabs-body {
-    background: colors.$neutral-97;
-    padding: grid(4);
-    border-radius: grid(1);
+  &.selected {
+    border-color: colors.$text;
+    color: colors.$text;
   }
+
+  &:focus-visible {
+    outline: 2px solid colors.$highlight-default;
+    outline-offset: 1px;
+  }
+}
+
+// Unselected: outlined in the field's color; selected: filled
+.chip-swatch {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--swatch-color);
+  box-sizing: border-box;
+
+  .chip.selected & {
+    background-color: var(--swatch-color);
+  }
+}
+
+.value-actions {
+  display: flex;
+  gap: grid(4);
+}
+
+.text-button {
+  @include body-2xs;
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  color: colors.$highlight-default;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: grid(4) grid(6);
+}
+
+.filter-combobox {
+  @include controls.filter-combobox;
+}
+
+.filter-label {
+  @include controls.control-field-label;
 }

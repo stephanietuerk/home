@@ -1,0 +1,29 @@
+@if (vm$ | async; as vm) {
+  <div class="small-multiples">
+    <div class="grid-header">
+      <p class="grid-title">{{ vm.title }}</p>
+      <p class="grid-key">
+        <svg width="20" height="8" aria-hidden="true" class="key-rule">
+          <line x1="0" y1="4" x2="20" y2="4"></line>
+        </svg>
+        {{
+          vm.context.compareLabel === 'avg.'
+            ? 'Average for the years shown'
+            : vm.context.compareLabel + ' value'
+        }}
+      </p>
+    </div>
+    @if (vm.series.length) {
+      <div class="grid">
+        @for (series of vm.series; track series.name) {
+          <app-explore-multiple-panel
+            [series]="series"
+            [context]="vm.context"
+          ></app-explore-multiple-panel>
+        }
+      </div>
+    } @else {
+      <p class="empty-message">{{ vm.emptyMessage }}</p>
+    }
+  </div>
+}

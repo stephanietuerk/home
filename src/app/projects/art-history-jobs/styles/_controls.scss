@@ -1,0 +1,115 @@
+// Shared styles for the Art History Jobs control panels (Explore by Job
+// Characteristics and Explore by Institution), so both read as one system.
+
+@use 'functions' as *;
+@use 'typography' as *;
+@use 'colors';
+
+// Two-column layout: small caps labels on the left, controls on the right.
+// Children with `display: contents` rows share the columns.
+@mixin controls-grid {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: grid(6);
+  row-gap: grid(4);
+  align-items: baseline;
+
+  @media screen and (max-width: 640px) {
+    grid-template-columns: 1fr;
+    row-gap: grid(1);
+  }
+}
+
+@mixin controls-row-label {
+  @include label-2xs-caps;
+
+  @media screen and (max-width: 640px) {
+    padding-top: grid(3);
+  }
+}
+
+// The small grey label above a dropdown or input (and in tooltips). Regular
+// weight so it stays secondary to the value it labels.
+@mixin control-field-label {
+  @include label-2xs;
+  @include font-sans-regular;
+  display: block;
+  padding-bottom: grid(1);
+  color: colors.$alt-neutral-55;
+}
+
+// A dropdown built on the shared combobox, themed through its custom
+// properties (see shared/components/combobox/styles/styles.scss). Expects a
+// chevron-right `app-svg-icon.expand-icon` in the textbox's boxIcon slot.
+@mixin filter-combobox {
+  --combobox-max-width: 300px;
+  --combobox-border-color: #{colors.$alt-neutral-75};
+  --combobox-border-color-hover: #{colors.$text};
+  --combobox-border-radius: #{grid(1)};
+  --textbox-padding: #{grid(1)} #{grid(1)} #{grid(1)} #{grid(2)};
+  --textbox-border-bottom-open: 1px solid #{colors.$alt-neutral-88};
+  --textbox-label-max-width: 250px;
+  --listbox-padding-top: #{grid(1)};
+  --listbox-padding-right: 0;
+  --listbox-padding-bottom: #{grid(1)};
+  --listbox-padding-left: 0;
+  --listbox-option-container-padding: #{grid(1.5)} #{grid(2)};
+  --listbox-option-hover-background: #{colors.$neutral-97};
+  --listbox-option-selected-background: #{colors.$neutral-95};
+  --listbox-option-current-background: #{colors.$neutral-95};
+  --listbox-option-current-color: #{colors.$text};
+  --listbox-scrollbar-width: 8px;
+
+  @include body-2xs;
+  display: block;
+  width: 260px;
+  line-height: 1.3;
+
+  @media screen and (max-width: 640px) {
+    width: 100%;
+  }
+
+  .expand-icon {
+    display: block;
+    rotate: 90deg;
+    transform: scale(0.8);
+    color: colors.$alt-neutral-55;
+    transition: rotate 150ms ease-in-out;
+  }
+
+  // The textbox marks its icon wrapper .open while the list is showing
+  &:has(.textbox-icon.open) .expand-icon {
+    rotate: 270deg;
+  }
+}
+
+// A text input sized and outlined to sit beside filter comboboxes
+@mixin control-text-input {
+  @include body-2xs;
+  width: 260px;
+  padding: grid(1) grid(2);
+  line-height: 1.3;
+  border: 1px solid colors.$alt-neutral-75;
+  border-radius: grid(1);
+  background: white;
+  color: colors.$text;
+  transition: border-color 150ms ease-in-out;
+
+  &::placeholder {
+    color: colors.$alt-neutral-55;
+    opacity: 1;
+  }
+
+  &:hover {
+    border-color: colors.$text;
+  }
+
+  &:focus-visible {
+    outline: 2px solid colors.$highlight-default;
+    outline-offset: 1px;
+  }
+
+  @media screen and (max-width: 640px) {
+    width: 100%;
+  }
+}

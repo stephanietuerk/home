@@ -6,16 +6,11 @@ import {
   filter,
   map,
   shareReplay,
-  take,
   withLatestFrom,
 } from 'rxjs/operators';
 import { JobDatum, JobProperty, LineDef } from '../art-history-data.model';
 import { ArtHistoryDataService } from '../art-history-data.service';
-import {
-  EntityCategory,
-  ExploreChangeDatum,
-  ExploreChartTitle,
-} from './explore-data.model';
+import { EntityCategory, ExploreChartTitle } from './explore-data.model';
 import {
   fieldValueOptions,
   rankValueOptions,
@@ -49,7 +44,6 @@ export class ExploreDataService {
   );
   selections$ = this.selections.asObservable();
   acrossTimeData$: Observable<JobDatum[]>;
-  changeData$: Observable<ExploreChangeDatum[]>;
   entityCategory$: Observable<EntityCategory>;
 
   constructor(private artHistoryData: ArtHistoryDataService) {}
@@ -67,30 +61,9 @@ export class ExploreDataService {
   }
 
   initFieldsSelections(): void {
-    this.artHistoryData.data$
-      .pipe(
-        filter((data) => !!data),
-        take(1)
-      )
-      .subscribe((data) => {
-        const recentYearData = data.filter(
-          (x) =>
-            x.year.getUTCFullYear() === this.defaultSelections.years.end &&
-            x.rank.includes(this.defaultSelections.rankValues[0]) &&
-            x.tenure === this.defaultSelections.tenureValues[0]
-        );
-        const allDatum = recentYearData.find((x) => x.field === 'All');
-        recentYearData.forEach((x) => {
-          x.percent = x.count / allDatum.count;
-        });
-        const top5 = recentYearData
-          .filter((x) => x.field !== 'All')
-          .slice()
-          .sort((a, b) => b.percent - a.percent)
-          .slice(0, 5)
-          .map((x) => x.field);
-        this.defaultSelections.fieldValues = top5;
-      });
+    this.defaultSelections.fieldValues = fieldValueOptions
+      .filter((x) => x.value !== 'All')
+      .map((x) => x.value);
   }
 
   setExploreChartsData(): void {
@@ -115,60 +88,6 @@ export class ExploreDataService {
       distinctUntilChanged((a, b) => isEqual(a, b)),
       shareReplay(1)
     );
-
-    this.changeData$ = selections$.pipe(
-      withLatestFrom(this.acrossTimeData$, lineDefs$, this.entityCategory$),
-      filter(([selections, data]) => !!selections && !!data),
-      map(([selections, data, lineDefs, entityCategory]) =>
-        this.getChangeChartData(selections, lineDefs, data, entityCategory)
-      ),
-      distinctUntilChanged((a, b) => isEqual(a, b)),
-      shareReplay(1)
-    );
-  }
-
-  private getChangeChartData(
-    selections: ExploreSelections,
-    lineDefs: LineDef[],
-    timeRangeChartData: JobDatum[],
-    entityCategory: EntityCategory
-  ): ExploreChangeDatum[] {
-    const lines = lineDefs.map((x) => x[entityCategory]);
-    const data = lines.map((lineType) => {
-      const end = timeRangeChartData.find(
-        (x) =>
-          x[entityCategory] === lineType &&
-          x.year.getUTCFullYear() === selections.years.end
-      );
-      const endValue = end[selections.valueType];
-      const newDatum = {} as ExploreChangeDatum;
-      newDatum.field = end.field;
-      newDatum.tenure = end.tenure;
-      newDatum.rank = end.rank;
-      let compareValue;
-      if (selections.changeIsAverage) {
-        const allValues = timeRangeChartData
-          .filter((x) => x[entityCategory] === lineType)
-          .map((x) => x[selections.valueType]);
-        compareValue =
-          allValues.reduce((acc, x) => {
-            acc += x;
-            return acc;
-          }, 0) / allValues.length;
-      } else {
-        compareValue = timeRangeChartData.find(
-          (x) =>
-            x[entityCategory] === lineType &&
-            x.year.getUTCFullYear() === selections.years.start
-        )[selections.valueType];
-      }
-      newDatum.startValue = compareValue;
-      newDatum.endValue = endValue;
-      newDatum[selections.valueType] = endValue - compareValue;
-      return newDatum;
-    });
-    data.sort((a, b) => b[selections.valueType] - a[selections.valueType]);
-    return data;
   }
 
   private getAcrossTimeData(
@@ -203,6 +122,7 @@ export class ExploreDataService {
         } else {
           aggregatedData.forEach((x) => {
             x.percent = undefined;
+            x.total = undefined;
           });
         }
         return aggregatedData;
@@ -323,7 +243,8 @@ export class ExploreDataService {
           d.rank.includes(def.rank)
       );
     }
-    x.percent = allDatum[0].count ? x.count / allDatum[0].count : 0;
+    x.total = allDatum[0].count;
+    x.percent = x.total ? x.count / x.total : 0;
   }
 
   private transformDataRankToString(data: JobDatum[]): JobDatum[] {
@@ -334,10 +255,21 @@ export class ExploreDataService {
       newObj.tenure = x.tenure;
       newObj.count = x.count;
       newObj.percent = x.percent;
+      newObj.total = x.total;
       newObj.rank = x.rank[0];
       return newObj;
     });
     return transformedData;
+  }
+
+  /**
+   * Makes `variable` the one that is compared across (one panel per value);
+   * the other two variables become single-value filters reset to "All".
+   */
+  setCompareBy(variable: EntityCategory): void {
+    const current = this.selections.getValue();
+    if (current[`${variable}Use`] === FilterType.disaggregate) return;
+    this.updateSelections({ [`${variable}Use`]: FilterType.disaggregate });
   }
 
   updateSelections(selections: Partial<ExploreSelections>): void {
@@ -426,20 +358,10 @@ export class ExploreDataService {
     variable: EntityCategory
   ): string[] {
     if (variable === JobProperty.field) {
-      if (current.valueType === ValueType.percent) {
-        if (
-          current.fieldValues.length === 1 &&
-          current.fieldValues[0].toLowerCase() === 'all'
-        ) {
-          return options
-            .filter((x) => x.value.toLowerCase() !== 'all')
-            .map((x) => x.value);
-        } else {
-          return current.fieldValues.filter((x) => x.toLowerCase() !== 'all');
-        }
-      } else {
-        return current.fieldValues;
-      }
+      // Comparing fields starts from every field; "All" is opt-in
+      return options
+        .filter((x) => x.value.toLowerCase() !== 'all')
+        .map((x) => x.value);
     } else {
       if (current.valueType === ValueType.percent) {
         return options
