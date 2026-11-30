@@ -298,6 +298,10 @@ export class LinesComponent<Datum> extends VicXyPrimaryMarks<
             .style('display', (d) => d.display),
         (update) =>
           update
+            .attr('class', (d) =>
+              `${this.class.marker} ${this.config.pointMarkers.datumClass(this.config.data[d.index], d.index)}`.trim()
+            )
+            .style('display', (d) => d.display)
             .attr('fill', (d) =>
               this.scales.color(this.config.stroke.color.values[d.index])
             )
