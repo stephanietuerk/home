@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { combineLatest, debounceTime, filter, map, Observable } from 'rxjs';
 import { JobDatum, JobProperty } from '../../art-history-data.model';
 import { ArtHistoryFieldsService } from '../../art-history-fields.service';
+import { getExploreChartTitle } from '../explore-chart-title';
 import { EntityCategory } from '../explore-data.model';
 import { ExploreDataService } from '../explore-data.service';
 import { ExploreSelections } from '../explore-selections/explore-selections.model';
@@ -66,21 +67,8 @@ export class ExploreSmallMultiplesComponent {
     const compareLabel = selections.changeIsAverage
       ? 'avg.'
       : `${selections.years.start}`;
-    const titleParts = this.dataService.getChartTitle(
-      entityCategory,
-      selections
-    );
     return {
-      title: [
-        `${titleParts.valueType === 'percent' ? 'Percent' : 'Count'} of`,
-        titleParts.fields,
-        titleParts.tenureAndRank.trim(),
-        'jobs',
-        titleParts.disaggregation,
-        `${selections.years.start}–${selections.years.end}`,
-      ]
-        .filter((x) => !!x)
-        .join(' '),
+      title: getExploreChartTitle(entityCategory, selections),
       series,
       context: {
         valueType,

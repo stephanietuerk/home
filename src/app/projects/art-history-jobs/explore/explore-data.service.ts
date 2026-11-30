@@ -10,7 +10,7 @@ import {
 } from 'rxjs/operators';
 import { JobDatum, JobProperty, LineDef } from '../art-history-data.model';
 import { ArtHistoryDataService } from '../art-history-data.service';
-import { EntityCategory, ExploreChartTitle } from './explore-data.model';
+import { EntityCategory } from './explore-data.model';
 import {
   fieldValueOptions,
   rankValueOptions,
@@ -431,52 +431,5 @@ export class ExploreDataService {
       }
     }
     return update;
-  }
-
-  getChartTitle(
-    entityCategory: EntityCategory,
-    selections: ExploreSelections
-  ): ExploreChartTitle {
-    let fields = '';
-    let disaggregation;
-    let tenureSelection;
-    let rankSelection;
-    let tenureAndRankString = '';
-    if (entityCategory === JobProperty.field) {
-      if (selections.fieldUse === FilterType.disaggregate) {
-        disaggregation = 'by field';
-        if (selections.valueType === ValueType.percent) {
-          fields = 'all';
-        }
-      }
-      if (
-        selections.tenureUse === FilterType.filter &&
-        selections.tenureValues[0] !== tenureValueOptions[0].label
-      ) {
-        tenureSelection = selections.tenureValues[0];
-      }
-      if (
-        selections.rankUse === FilterType.filter &&
-        selections.rankValues[0] !== rankValueOptions[0].label
-      ) {
-        rankSelection = selections.rankValues[0];
-      }
-      tenureAndRankString = `${tenureSelection ?? ''}${
-        tenureSelection && rankSelection ? ',' : ''
-      } ${rankSelection ?? ''}`;
-    } else {
-      fields = selections.fieldValues.join('');
-      if (entityCategory === JobProperty.tenure) {
-        disaggregation = 'by tenure status';
-      } else if (entityCategory === JobProperty.rank) {
-        disaggregation = 'by rank';
-      }
-    }
-    return {
-      valueType: selections.valueType,
-      fields: fields.toLowerCase(),
-      tenureAndRank: tenureAndRankString.toLowerCase(),
-      disaggregation,
-    };
   }
 }

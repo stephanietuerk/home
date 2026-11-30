@@ -1,15 +1,15 @@
 <ng-container *ngIf="yearsRange$ | async as yearsRange">
   <p class="description"
     >The charts below show the number or share of jobs over time, one chart per
-    field, tenure status, or rank. They start with each field's share of all
-    tenure-track jobs, sorted by its value in {{ yearsRange[1] }}. The dashed
-    line in each chart marks the field's average for the years shown, and the
-    figure above it shows how far {{ yearsRange[1] }} is from that average.</p
+    field, tenure status, or rank. The dashed line in each chart marks the
+    field's average for the years shown, and the figure above it shows how far
+    the last year in the years range is from that average.</p
   >
   <p class="description">
-    Choose what to compare, which values to include, and how to filter the rest.
-    Below that, you can switch between counts and percentages, measure change
-    from the first year instead of the average, and narrow the years.
+    Choose what to compare and filter the data to suit your interests. Below
+    that, you can adjust the display to switch between counts and percentages,
+    measure change from the first year instead of the average, and narrow the
+    years.
   </p>
   <div class="interactive-section">
     <app-explore-selections class="selections"></app-explore-selections>
