@@ -80,35 +80,60 @@
                 </mat-panel-description>
               </mat-expansion-panel-header>
               <ng-template matExpansionPanelContent>
-                <div
-                  class="all-schools-container"
-                  [style.--chart-width]="16 * numYears + 'px'"
-                >
-                  @for (school of country.jobsBySchool; track school.school) {
-                    <div class="school-container">
-                      @let jobCount = school | appSchoolJobCount;
-                      <div class="school-header">
-                        <h4
-                          class="school-name"
-                          [appSubstringHighlight]="
-                            (dataService.state$ | async).searchTerms
-                          "
-                          [string]="school.school"
-                        ></h4>
-                        <p class="school-job-count">
-                          <span class="school-job-count-number">{{
-                            jobCount
-                          }}</span>
-                          {{ jobCount === 1 ? 'job' : 'jobs' }}
-                        </p>
+                <!-- One wrapper so the panel body's child spacing rule doesn't
+                     turn the grid into a block -->
+                <div class="country-schools">
+                  <div
+                    class="all-schools-container"
+                    [style.--chart-width]="16 * numYears + 'px'"
+                  >
+                    @for (
+                      school of country.jobsBySchool
+                        | slice
+                          : 0
+                          : (isCountryExpanded(country.country)
+                              ? undefined
+                              : initialSchoolCount);
+                      track school.school
+                    ) {
+                      <div class="school-container">
+                        @let jobCount = school | appSchoolJobCount;
+                        <div class="school-header">
+                          <h4
+                            class="school-name"
+                            [appSubstringHighlight]="
+                              (dataService.state$ | async).searchTerms
+                            "
+                            [string]="school.school"
+                          ></h4>
+                          <p class="school-job-count">
+                            <span class="school-job-count-number">{{
+                              jobCount
+                            }}</span>
+                            {{ jobCount === 1 ? 'job' : 'jobs' }}
+                          </p>
+                        </div>
+                        <app-school-chart
+                          class="school-chart"
+                          [jobsByYear]="school.jobsByYear"
+                          [years]="dataService.yearRange"
+                          [isFirstColumn]="$index % 5 === 0"
+                        ></app-school-chart>
                       </div>
-                      <app-school-chart
-                        class="school-chart"
-                        [jobsByYear]="school.jobsByYear"
-                        [years]="dataService.yearRange"
-                        [isFirstColumn]="$index % 5 === 0"
-                      ></app-school-chart>
-                    </div>
+                    }
+                  </div>
+                  @if (country.jobsBySchool.length > initialSchoolCount) {
+                    <button
+                      type="button"
+                      class="show-all-schools-button"
+                      (click)="toggleCountryExpanded(country.country, $event)"
+                    >
+                      @if (isCountryExpanded(country.country)) {
+                        Show top {{ initialSchoolCount }} schools
+                      } @else {
+                        Show all {{ country.jobsBySchool.length }} schools
+                      }
+                    </button>
                   }
                 </div>
               </ng-template>

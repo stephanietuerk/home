@@ -139,6 +139,8 @@
     --mat-expansion-container-shape: 0px;
     overflow: visible;
     width: 100%;
+    // Clear the fixed project navbar when scrolled back to after "Show top 40"
+    scroll-margin-top: grid(20);
     border-bottom: none !important;
 
     .mat-expansion-panel-header {
@@ -325,6 +327,29 @@
   .school-job-count-number {
     @include label-2xs(numeric);
     color: colors.$text;
+  }
+
+  .show-all-schools-button {
+    @include body-2xs;
+    @include font-sans-medium;
+    display: block;
+    margin: grid(2) auto grid(6);
+    padding: grid(1.5) grid(4);
+    border: 1px solid colors.$alt-neutral-75;
+    border-radius: grid(1);
+    background: white;
+    color: colors.$text;
+    cursor: pointer;
+    transition: border-color 150ms ease;
+
+    &:hover {
+      border-color: colors.$text;
+    }
+
+    &:focus-visible {
+      outline: 2px solid colors.$highlight-default;
+      outline-offset: 2px;
+    }
   }
 
   .no-schools-text {
