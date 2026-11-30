@@ -1,36 +1,57 @@
 @use 'functions' as *;
-@use 'typography' as *;
 @use 'colors';
+@use '../../styles/controls';
+@use '../../styles/grid' as page;
+@use '../../styles/type';
 
 :host {
   display: block;
 }
 
 .display-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: grid(10);
-  row-gap: grid(4);
+  @include controls.controls-grid;
+
+  // "Change from" shares the first row, starting at page column 3
+  @media screen and (min-width: #{page.$wide + 1px}) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .control {
-  display: flex;
-  align-items: center;
-  gap: grid(3);
+  display: contents;
+}
+
+.control.change {
+  @media screen and (min-width: #{page.$wide + 1px}) {
+    grid-column: span 2;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
 }
 
 .control-label {
-  @include label-2xs-caps;
-  white-space: nowrap;
+  @include type.label;
+
+  @include page.below(page.$wide) {
+    .control:not(:first-child) & {
+      padding-top: 16px;
+    }
+  }
 }
 
-.control.years {
-  flex-grow: 1;
-  max-width: 420px;
-}
-
+// Columns 2 and 3
 .years-slider {
   display: block;
-  flex-grow: 1;
+  grid-column: span 2;
+
+  @include page.below(page.$wide) {
+    grid-column: auto;
+    max-width: 480px;
+  }
+}
+
+.years .control-label,
+.years-slider {
+  align-self: center;
 }

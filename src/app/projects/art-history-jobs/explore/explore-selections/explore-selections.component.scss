@@ -2,6 +2,8 @@
 @use 'typography' as *;
 @use 'colors';
 @use '../../styles/controls';
+@use '../../styles/grid' as page;
+@use '../../styles/type';
 
 :host {
   display: block;
@@ -9,13 +11,6 @@
 
 .explore-selections {
   @include controls.controls-grid;
-
-  // Size the label column to the longest unbreakable label, not the longest
-  // phrase. "Compare" and "Filter by" stay one line; "Tenure statuses" wraps.
-  // The shared mixin already stacks the columns below 640px.
-  @media screen and (min-width: 641px) {
-    grid-template-columns: min-content 1fr;
-  }
 }
 
 // Each row's label and control share the parent grid's columns
@@ -24,12 +19,13 @@
 }
 
 .row-label {
-  white-space: nowrap;
   @include controls.controls-row-label;
 }
 
-.values-label {
-  white-space: normal;
+.selection-row:not(:first-child) .row-label {
+  @include page.below(page.$wide) {
+    padding-top: 16px;
+  }
 }
 
 .values {
@@ -45,17 +41,16 @@
 }
 
 .chip {
-  @include body-2xs;
+  @include type.small;
   appearance: none;
   display: inline-flex;
   align-items: center;
   gap: grid(1.5);
-  line-height: 1.2;
-  padding: grid(1) grid(2);
+  padding: grid(0.75) grid(2);
   border: 1px solid colors.$alt-neutral-85;
-  border-radius: grid(1);
   background: white;
   color: colors.$alt-neutral-55;
+  text-align: left;
   cursor: pointer;
   transition:
     border-color 0.15s ease,
@@ -82,7 +77,6 @@
   flex-shrink: 0;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
   border: 1.5px solid var(--swatch-color);
   box-sizing: border-box;
 
@@ -97,21 +91,12 @@
 }
 
 .text-button {
-  @include body-2xs;
-  appearance: none;
-  background: none;
-  border: none;
-  padding: 0;
-  color: colors.$highlight-default;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
+  @include type.link;
+  @include type.small;
 }
 
 .filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: grid(4) grid(6);
+  @include controls.filters-row;
 }
 
 .filter-combobox {

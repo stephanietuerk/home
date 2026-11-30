@@ -1,171 +1,167 @@
-@use 'vars' as *;
-@use 'placeholders' as *;
 @use 'functions' as *;
-@use 'colors';
 @use 'typography' as *;
+@use 'colors';
+@use 'styles/grid' as page;
+@use 'styles/type';
 
 :host {
-  // Labels in sans, numbers in mono (see font roles in typography.scss)
+  // Labels in sans (see font roles in typography.scss)
   @include labels-sans;
-  --max-section-width: 1240px;
-  --max-text-width: 720px;
+  @include type.tabular-numbers;
+  --max-section-width: 1228px;
+  display: block;
   margin: 0 auto;
-  padding: 0 grid(4);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%; // ensures that wide constainers shrink with browser window
+  padding: 0 16px;
+  width: 100%; // ensures that wide containers shrink with browser window
   max-width: var(--max-section-width);
+  color: colors.$text;
 
-  @media screen and (max-width: 1080px) {
-    padding-right: 0;
-    padding-left: 0;
+  @include page.below(page.$wide) {
+    padding: 0 40px;
+  }
+
+  @include page.below(page.$narrow) {
+    padding: 0 20px;
   }
 }
 
-.section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 100%;
+.title {
+  @include type.display;
+  @include page.from-column-2;
+  margin-top: 8px;
+  margin-bottom: 64px;
 
-  @media screen and (max-width: 1080px) {
-    padding-right: 8%;
-    padding-left: 8%;
+  @include page.below(page.$wide) {
+    margin-bottom: 48px;
+  }
+
+  @include page.below(page.$narrow) {
+    font-size: 36px;
+    line-height: 40px;
   }
 }
 
-.top-matter {
-  width: initial;
+.title-line {
+  display: block;
+}
+
+.intro-text {
+  @include page.text-block;
+}
+
+// A rule across the page, with the heading in column 1. The section's own
+// content spans the full grid and starts its text at column 2.
+.section:not(.top-matter) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 120px;
+  padding-top: 16px;
+  border-top: 2px solid colors.$text;
+
+  @include page.below(page.$wide) {
+    margin-top: 80px;
+  }
+}
+
+.section-header,
+.section-component {
+  grid-area: 1 / 1;
+  min-width: 0;
+
+  @include page.below(page.$wide) {
+    grid-area: auto;
+  }
 }
 
 .section-header {
-  @include title-large;
-  font-size: 1.53rem;
-  text-align: center;
-  margin-top: grid(18);
-  padding-top: grid(10);
-  width: var(--max-text-width);
-  max-width: 100%;
-  border-top: 6px solid colors.$alt-neutral-88;
-  padding-bottom: grid(9);
+  @include type.heading;
+  width: calc(25% - #{page.$gutter * 0.75});
+  text-wrap: balance;
+
+  @include page.below(page.$wide) {
+    width: auto;
+    padding-bottom: 16px;
+  }
 }
 
 .section-subheader {
-  @include title-medium;
-  text-align: center;
-  padding-top: grid(4);
-  padding-bottom: grid(6);
-}
-
-.link-to-section {
-  @include font-sans-regular;
-  cursor: pointer;
-  color: colors.$highlight-default;
-  font-size: 1rem;
-  font-variation-settings: 'wght' 450;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
-.external-link {
-  @include font-sans-regular;
-  color: colors.$highlight-default;
-  font-variation-settings: 'wght' 450;
-
-  &:hover {
-    text-decoration: underline;
-  }
+  @include type.subheading;
+  @include page.side-heading;
 }
 
 .description {
-  max-width: 720px;
-  line-height: 1.65;
-  align-self: center;
+  @include type.body;
 
   &:not(:last-child) {
-    padding-bottom: grid(6);
+    padding-bottom: 24px;
   }
 
   .open-in-new {
-    transform: scale(0.85);
-    position: relative;
-    top: -3px;
+    display: inline-block;
+    height: 16px;
+    transform: scale(0.75);
     margin-left: grid(0.5);
+    vertical-align: -1px;
+    line-height: 16px;
   }
 }
 
-.section.summary {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-
-.section.explore,
-.section-component.explore,
-.section.schools,
-.section-component.schools {
-  width: 100%;
-}
-
-.summary-width-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
+.link-to-section,
+.external-link {
+  @include type.link;
+  @include type.body;
 }
 
 .scroll-to-container {
   position: fixed;
-  top: auto;
-  right: 0;
+  right: 12px;
   bottom: grid(4);
-  left: auto;
-  width: 60px;
-  margin-right: grid(2);
-
-  cursor: pointer;
-}
-
-.scroll-to-next-section {
-  @include font-sans-regular;
-  background-color: rgba(white, 0.8);
-  border-radius: grid(1);
-  padding: grid(1) 0 grid(1) grid(1);
-  font-size: 1rem;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  gap: grid(4);
+}
 
-  @media screen and (max-width: 500px) {
-    font-size: 0.875rem;
-  }
-
-  &.previous {
-    margin-bottom: grid(6);
-
-    .scroll-to-next-label {
-      margin-top: grid(2);
-      margin-bottom: 0;
-    }
-  }
+.scroll-to-next-section {
+  @include type.caption;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: grid(1);
+  padding: grid(1);
+  background: rgba(white, 0.9);
+  cursor: pointer;
 
   .scroll-to-next-label {
-    width: 60px;
+    width: 52px;
     text-align: right;
-    line-height: 1.2;
-    padding-bottom: grid(2);
   }
 
-  .scroll-arrows {
-    align-self: flex-end;
-    transform: scale(1.25);
-    line-height: 0.5;
-
-    @media screen and (max-width: 500px) {
-      transform: scale(1.15);
+  // Arrows only where there's no margin to hold the labels. The text stays
+  // available to screen readers.
+  @media screen and (max-width: 1380px) {
+    .scroll-to-next-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
+  }
+
+  @include page.below(page.$wide) {
+    padding: 0;
+  }
+}
+
+@include page.below(page.$wide) {
+  .scroll-to-container {
+    right: 4px;
+  }
+}
+
+@include page.below(page.$narrow) {
+  .scroll-to-container {
+    right: 0;
   }
 }

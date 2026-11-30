@@ -4,8 +4,8 @@ app-comparison-year-slider {
   display: block;
 }
 
-// Equal space above (year label) and below (ticks) the track, so the track
-// sits at the slider's vertical middle and lines up with its row label
+// Equal space above (for the year label) and below the track, so it sits at
+// the slider's vertical middle and lines up with its row label
 .noUi-art-history.noUi-comparison-year.noUi-target {
-  margin: grid(5) grid(2);
+  margin: grid(5) 0;
 }

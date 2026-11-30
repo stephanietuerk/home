@@ -1,0 +1,78 @@
+// The Art History Jobs page grid, after Müller-Brockmann: four equal columns
+// with 24px gutters. Headings and control labels sit in column 1; text and
+// controls start at column 2. Below $wide, labels sit above their content.
+
+$gutter: 24px;
+$wide: 1080px; // at or below: labels above content
+$medium: 860px; // at or below: half as many chart columns
+$narrow: 520px; // at or below: a single column
+
+@mixin below($width) {
+  @media screen and (max-width: $width) {
+    @content;
+  }
+}
+
+// A label column the width of grid column 1, and everything else
+@mixin label-grid($row-gap) {
+  display: grid;
+  // (100% - 3 gutters) / 4
+  grid-template-columns: calc(25% - #{$gutter * 0.75}) minmax(0, 1fr);
+  column-gap: $gutter;
+  row-gap: $row-gap;
+
+  @include below($wide) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+}
+
+// Starts an element at column 2
+@mixin from-column-2 {
+  margin-left: calc(25% + #{$gutter * 0.25});
+
+  @include below($wide) {
+    margin-left: 0;
+  }
+}
+
+// Introductory text: columns 2 and 3
+@mixin text-block {
+  @include from-column-2;
+  width: calc(50% - #{$gutter * 0.5});
+
+  @include below($wide) {
+    width: 100%;
+    max-width: 640px;
+  }
+}
+
+// A subheading beside its text, hung in column 1. Goes inside a text-block,
+// which is two columns and a gutter wide.
+@mixin side-heading {
+  float: left;
+  width: calc(50% - #{$gutter * 0.5});
+  margin-left: calc(-50% - #{$gutter * 0.5});
+
+  @include below($wide) {
+    float: none;
+    width: auto;
+    margin-left: 0;
+  }
+}
+
+// One chart per grid column
+@mixin chart-grid($row-gap: 40px) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: $gutter;
+  row-gap: $row-gap;
+
+  @include below($medium) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include below($narrow) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

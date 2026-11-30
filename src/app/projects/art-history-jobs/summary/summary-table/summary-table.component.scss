@@ -3,14 +3,16 @@
 @use 'typography' as *;
 @use 'functions' as *;
 @use 'colors';
+@use '../../styles/type';
 
 .table-component {
+  width: 100%;
   text-align: left;
   border-collapse: collapse;
 
   .head {
     .header.cell {
-      border-bottom: 1px solid colors.$alt-neutral-55;
+      border-bottom: 1px solid colors.$text;
     }
 
     .header.cell:not(:last-child) {
@@ -18,10 +20,7 @@
     }
 
     .header-contents {
-      @include font-sans-medium;
-      text-transform: uppercase;
-      letter-spacing: 0.1rem;
-      font-size: 0.7rem;
+      @include type.small;
       white-space: nowrap;
       display: flex;
       align-items: center;
@@ -47,8 +46,7 @@
       }
 
       &.sorted {
-        @include font-sans-bold;
-        color: colors.$highlight-default;
+        @include type.label;
       }
     }
 
@@ -73,16 +71,10 @@
     }
 
     .cell.data {
-      @include label-xs-prominent(numeric);
-      font-size: 0.85rem;
-      line-height: 1.2;
-      padding: grid(2) grid(2) 6px grid(2);
+      @include type.small;
+      padding: 7px grid(2);
       color: colors.$text;
       border-bottom: 1px solid colors.$alt-neutral-88;
-
-      &.row-header {
-        @include font-sans-regular;
-      }
 
       .field-label {
         // Reset button styles so the field name looks like plain text
@@ -114,7 +106,6 @@
 
       .color-swatch {
         --swatch-size: 0.75rem;
-        border-radius: grid(0.5);
         flex-shrink: 0;
         width: var(--swatch-size);
         height: var(--swatch-size);
@@ -131,9 +122,6 @@
       }
 
       &.right {
-        @include font-mono-standard-medium;
-        font-size: 0.85rem;
-        line-height: 1;
         text-align: right;
       }
     }

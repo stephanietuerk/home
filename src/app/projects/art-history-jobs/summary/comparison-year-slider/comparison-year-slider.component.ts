@@ -46,13 +46,6 @@ export class ComparisonYearSliderComponent implements OnInit, OnDestroy {
         from: (value: string) => +value,
       },
       handleAttributes: [{ 'aria-label': 'Comparison year' }],
-      pips: {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        mode: 'steps' as any,
-        density: 0,
-        // Ticks every five years only (values are hidden by the shared styles)
-        filter: (value: number) => (value % 5 === 0 ? 1 : -1),
-      },
     });
     this.slider.nativeElement.classList.add(
       'noUi-art-history',

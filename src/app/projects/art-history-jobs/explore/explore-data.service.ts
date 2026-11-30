@@ -483,7 +483,7 @@ export class ExploreDataService {
     return {
       valueType: selections.valueType,
       fields: fields.toLowerCase(),
-      tenureAndRank: tenureAndRankString,
+      tenureAndRank: tenureAndRankString.toLowerCase(),
       disaggregation,
     };
   }

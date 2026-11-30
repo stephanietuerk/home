@@ -3,12 +3,10 @@ import { CommonModule } from '@angular/common';
 import {
   Component,
   HostListener,
-  OnInit,
   ViewEncapsulation,
   signal,
 } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { take } from 'rxjs';
 import { SvgIconComponent } from '../../../shared/components/svg-icon/svg-icon.component';
 import { SubstringHighlightDirective } from '../../../shared/directives/substring-highlight.directive';
 import { ColorForFieldPipe } from '../art-history-fields.pipe';
@@ -34,9 +32,8 @@ import { SchoolJobCountPipe } from './school-job-count.pipe';
   styleUrls: ['./schools.component.scss'],
   encapsulation: ViewEncapsulation.None,
 })
-export class SchoolsComponent implements OnInit {
+export class SchoolsComponent {
   panelIsOpen: boolean[] = [true];
-  numYears: number;
   overlayRef: OverlayRef;
   /** Schools shown per country before "Show all" */
   readonly initialSchoolCount = 40;
@@ -71,11 +68,5 @@ export class SchoolsComponent implements OnInit {
   @HostListener('document:keydown.escape')
   clearPinnedField(): void {
     this.dataService.clearPinnedField();
-  }
-
-  ngOnInit(): void {
-    this.dataService.dataBySchool$.pipe(take(1)).subscribe(() => {
-      this.numYears = this.dataService.yearRange.length;
-    });
   }
 }

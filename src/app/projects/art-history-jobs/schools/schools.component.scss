@@ -3,6 +3,9 @@
 @use 'typography' as *;
 @use 'functions' as *;
 @use 'colors';
+@use '../styles/controls';
+@use '../styles/grid' as page;
+@use '../styles/type';
 
 .schools-encapsulation-container {
   flex-grow: 1;
@@ -10,74 +13,53 @@
   flex-direction: column;
   width: 100%;
 
-  --combobox-border-radius: 4px;
-  --combobox-border-color: var(--color-neutral-90);
-  --combobox-border-color-hover: var(--color-neutral-80);
-  --listbox-option-selected-background: var(--color-neutral-97);
-  --listbox-option-hover-background: var(--color-neutral-95);
-
-  .section-header {
-    @include title-large;
-    text-align: center;
-    padding-bottom: grid(4);
-  }
-
   .description {
-    max-width: 600px;
-    line-height: 1.65;
-    padding-bottom: grid(6);
-    align-self: center;
-    width: 100%;
+    @include type.body;
+    @include page.text-block;
+    padding-bottom: 24px;
   }
 
   .filters-component {
     display: block;
-    padding-top: grid(6);
+    padding-top: 16px;
   }
 
-  .legend-container {
-    display: flex;
-    gap: grid(6);
+  .legend-section {
+    @include controls.controls-grid;
+    padding-top: 24px;
+  }
+
+  .legend-label {
+    @include type.label;
   }
 
   .legend-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: grid(4);
-    padding-top: grid(8);
+    gap: grid(1) grid(4);
     padding-bottom: grid(2);
   }
 
-  .legend-label {
-    @include label-2xs-caps;
-  }
-
   .legend-hint {
-    @include label-2xs;
-    @include font-sans-regular;
+    @include type.caption;
     color: colors.$alt-neutral-55;
   }
 
   .clear-highlight-button {
-    @include label-2xs;
-    @include font-sans-regular;
-    appearance: none;
-    background: none;
-    border: none;
-    padding: 0;
-    color: colors.$highlight-default;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    cursor: pointer;
+    @include type.link;
+    @include type.caption;
   }
 
-  // Divider before the charts, as under the Explore controls
+  // One column of fields per page column, in alphabetical order down each
   .legend {
-    display: flex;
-    flex-wrap: wrap;
-    row-gap: grid(1);
-    padding-bottom: grid(3);
-    border-bottom: 1px solid colors.$alt-neutral-88;
+    columns: 3;
+    column-gap: page.$gutter;
+    margin-bottom: grid(-1); // cancels the last item's margin
+
+    @include page.below(page.$narrow) {
+      columns: 1;
+    }
   }
 
   .legend-item {
@@ -85,12 +67,14 @@
     background: none;
     border: none;
     padding: 0;
-    margin-right: grid(4);
     font: inherit;
     color: inherit;
     text-align: left;
     cursor: pointer;
-    display: inline-flex;
+    display: flex;
+    width: fit-content;
+    margin-bottom: grid(1);
+    break-inside: avoid;
     align-items: flex-start;
     transition: opacity 150ms ease;
 
@@ -101,7 +85,6 @@
 
     // The field kept highlighted by a click
     &.is-pinned .legend-text {
-      @include font-sans-medium;
       text-decoration: underline;
       text-underline-offset: 3px;
     }
@@ -119,19 +102,17 @@
     margin-right: grid(1.5);
     flex-shrink: 0;
     position: relative;
-    top: 3px;
+    top: 4px;
   }
 
   .legend-text {
-    @include body-2xs;
-    line-height: 1.3;
+    @include type.small;
   }
 
   .charts-container {
     display: flex;
     flex-direction: column;
-    padding-top: grid(8);
-    margin: 0 grid(4);
+    padding-top: 40px;
   }
 
   // seems like this extra class is needed for specificity?
@@ -150,37 +131,16 @@
       transition: background-color 0.25s ease-in-out;
       transition: border-bottom-color 0.25s ease-in-out;
 
-      .country-name,
-      .num-schools {
-        transition: color 0.25s ease-in-out;
-      }
+      border-top: 1px solid colors.$text;
 
       &.mat-expanded {
         height: 48px; // match closed style (48px is angular default)
-
-        .mat-content {
-          .country-name,
-          .num-schools {
-            @include font-sans-medium;
-          }
-
-          .country-name {
-            color: colors.$highlight-default;
-            font-weight: 500;
-          }
-
-          .num-schools {
-            color: colors.$highlight-default;
-          }
-
-          .expand-icon {
-            color: colors.$highlight-default;
-          }
-        }
       }
 
-      &:not(.mat-expanded):not(:hover) {
-        border-bottom: 1px solid colors.$alt-neutral-75;
+      .country-name,
+      .num-schools {
+        @include type.label;
+        color: colors.$text;
       }
 
       &.cdk-keyboard-focused {
@@ -190,22 +150,8 @@
       &:hover {
         background-color: colors.$neutral-97;
 
-        &:not(.mat-expanded) {
-          background-color: colors.$neutral-97;
-          border-bottom: 1px solid colors.$highlight-default;
-        }
-
-        .expand-icon {
-          color: colors.$highlight-default;
-        }
-
         .mat-content {
           background-color: inherit;
-        }
-
-        .country-name,
-        .num-schools {
-          color: colors.$highlight-default;
         }
       }
     }
@@ -213,7 +159,7 @@
     // a span that wraps United States +  491 Schools arrow
     .mat-content {
       margin: 0;
-      padding: grid(1) grid(1) grid(1) grid(2);
+      padding: 0;
       background-color: white;
       transition: background-color 0.2s ease-in-out;
       transition: border-bottom 0.2s ease-in-out;
@@ -223,12 +169,6 @@
     .mat-expansion-panel-header-title {
       transition: background-color 0.2s ease-in-out;
       transition: border-bottom 0.2s ease-in-out;
-
-      .country-name {
-        @include font-sans-regular;
-        font-size: 1rem;
-        line-height: 1.2;
-      }
     }
 
     // wraps "491 Schools"
@@ -251,8 +191,7 @@
     }
 
     .mat-expansion-panel-content {
-      // border-bottom: 1px solid colors.$alt-neutral-55;
-      padding: 0 grid(2);
+      padding: 0;
       background-color: white;
       overflow: hidden;
     }
@@ -279,11 +218,8 @@
   }
 
   .all-schools-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(var(--chart-width), 1fr));
+    @include page.chart-grid;
     grid-auto-rows: 1fr;
-    row-gap: grid(10);
-    column-gap: grid(6);
     padding-bottom: grid(4);
   }
 
@@ -291,8 +227,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    width: var(--chart-width);
-    justify-self: center;
+    min-width: 0;
   }
 
   // Name on the left, job count on the right, both sitting on the bottom
@@ -302,14 +237,13 @@
     align-items: flex-end;
     justify-content: space-between;
     gap: grid(2);
-    height: grid(6);
+    min-height: 40px; // two-line names
     padding-bottom: grid(1);
   }
 
   .school-name {
     // Same style as the Explore panel names
-    @include label-xs;
-    line-height: 1.15;
+    @include type.label;
     min-width: 0;
 
     .highlight {
@@ -318,25 +252,22 @@
   }
 
   .school-job-count {
-    @include label-2xs;
+    @include type.caption;
     flex-shrink: 0;
     white-space: nowrap;
     color: colors.$alt-neutral-55;
   }
 
   .school-job-count-number {
-    @include label-2xs(numeric);
     color: colors.$text;
   }
 
   .show-all-schools-button {
-    @include body-2xs;
-    @include font-sans-medium;
+    @include type.small;
     display: block;
-    margin: grid(2) auto grid(6);
+    margin: grid(2) 0 grid(6);
     padding: grid(1.5) grid(4);
     border: 1px solid colors.$alt-neutral-75;
-    border-radius: grid(1);
     background: white;
     color: colors.$text;
     cursor: pointer;
@@ -353,7 +284,7 @@
   }
 
   .no-schools-text {
-    @include font-sans-medium;
-    padding: grid(6) grid(4);
+    @include type.small;
+    padding: grid(6) 0;
   }
 }

@@ -1,6 +1,8 @@
 @use 'functions' as *;
 @use 'typography' as *;
 @use 'colors';
+@use '../../../styles/tooltip';
+@use '../../../styles/type';
 
 // Each panel spans three rows of the parent grid (name, values, chart) and
 // shares them through subgrid, so names of different lengths still leave the
@@ -21,20 +23,17 @@ app-explore-multiple-panel {
 }
 
 .panel-name {
-  @include label-xs;
-  // Names can run to three lines
-  line-height: 1.25;
+  @include type.label;
   align-self: end;
 }
 
 .panel-values {
-  @include label-2xs;
+  @include type.caption;
   padding-top: grid(0.5);
   padding-bottom: grid(1);
   color: colors.$alt-neutral-55;
 
   .number {
-    @include label-2xs(numeric);
     color: colors.$text;
   }
 
@@ -49,7 +48,8 @@ app-explore-multiple-panel {
   .vic-axis-x-quantitative,
   .vic-axis-y-quantitative {
     .tick text {
-      font-size: 10px;
+      @include type.caption;
+      font-size: 11px;
       fill: colors.$alt-neutral-55;
     }
 
@@ -88,31 +88,18 @@ app-explore-multiple-panel {
 }
 
 .explore-panel-tooltip-content {
+  @include tooltip.box;
   display: flex;
   flex-direction: column;
-  gap: grid(1);
-  padding: grid(1.5) grid(2);
-  background: rgba(white, 0.95);
-  border: 1px solid colors.$alt-neutral-85;
-  border-radius: grid(1);
+  gap: grid(0.5);
 
   .tooltip-year {
-    @include label-2xs;
-    color: colors.$alt-neutral-55;
+    @include tooltip.year;
   }
 
-  .tooltip-percent {
-    @include label-xs(numeric);
-  }
-
+  .tooltip-percent,
   .tooltip-count {
-    @include label-2xs;
-    color: colors.$alt-neutral-55;
+    @include type.caption;
     white-space: nowrap;
-  }
-
-  .tooltip-number {
-    @include label-2xs(numeric);
-    color: colors.$text;
   }
 }

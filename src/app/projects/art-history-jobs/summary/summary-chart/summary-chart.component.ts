@@ -84,7 +84,7 @@ export class SummaryChartComponent implements OnInit {
   vm$: Observable<ViewModel>;
   width = 700;
   height = 680;
-  margin: ElementSpacing = { top: 8, right: 0, bottom: 36, left: 24 };
+  margin: ElementSpacing = { top: 8, right: 0, bottom: 36, left: 32 };
   tooltipConfig: BehaviorSubject<HtmlTooltipConfig> =
     new BehaviorSubject<HtmlTooltipConfig>(null);
   tooltipConfig$ = this.tooltipConfig

@@ -4,7 +4,9 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  HostBinding,
   inject,
+  NgZone,
   OnInit,
   ViewChild,
 } from '@angular/core';
@@ -46,6 +48,9 @@ enum ArtHistorySection {
   providers: [ExploreDataService, MessageService, OverlayService],
 })
 export class ArtHistoryJobsComponent implements OnInit, AfterViewInit {
+  @ViewChild('title') title: ElementRef<HTMLElement>;
+  // Tells the navbar to show its title (see styles/project-theme.scss)
+  @HostBinding('class.title-is-hidden') titleIsHidden = false;
   @ViewChild('intro') intro: ElementRef;
   @ViewChild('summary', { read: ElementRef }) summary: ElementRef;
   @ViewChild('jobCharacteristics', { read: ElementRef })
@@ -61,6 +66,7 @@ export class ArtHistoryJobsComponent implements OnInit, AfterViewInit {
   );
   currentSectionName$ = this.currentSectionName.asObservable();
   private destroyRef = inject(DestroyRef);
+  private zone = inject(NgZone);
   sections: { name: keyof typeof ArtHistorySection; el: HTMLElement }[] = [];
   sectionNames = Object.keys(ArtHistorySection);
 
@@ -85,6 +91,17 @@ export class ArtHistoryJobsComponent implements OnInit, AfterViewInit {
       };
     });
     this.setScrollListener();
+    this.setTitleObserver();
+  }
+
+  private setTitleObserver(): void {
+    const observer = new IntersectionObserver(
+      ([entry]) =>
+        this.zone.run(() => (this.titleIsHidden = !entry.isIntersecting)),
+      { rootMargin: `-${projectNavbarHeight}px 0px 0px 0px` }
+    );
+    observer.observe(this.title.nativeElement);
+    this.destroyRef.onDestroy(() => observer.disconnect());
   }
 
   setScrollListener(): void {
@@ -135,7 +152,7 @@ export class ArtHistoryJobsComponent implements OnInit, AfterViewInit {
   scrollTo(section: keyof typeof ArtHistorySection): void {
     const sectionOffsetTop = this.sections.find((x) => x.name === section).el
       .offsetTop;
-    const offsetTop = sectionOffsetTop - projectNavbarHeight + 60; // account for top padding of section and offset
+    const offsetTop = sectionOffsetTop - projectNavbarHeight - 16; // leave space above the section's rule
     window.scrollTo({ behavior: 'smooth', top: offsetTop });
     this.currentSectionName.next(section);
   }

@@ -1,46 +1,27 @@
-@use 'vars' as *;
-@use 'placeholders' as *;
 @use 'functions' as *;
-@use 'typography' as *;
-@use 'colors';
+@use '../styles/grid' as page;
+@use '../styles/type';
 
 :host {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
+  display: block;
   max-width: 100%;
 }
 
-.section-header {
-  @include title-large;
-  font-size: 1.53rem;
-  text-align: center;
-  padding-bottom: grid(6);
-}
-
 .description {
-  max-width: var(--max-text-width);
-  line-height: 1.65;
-  align-self: center;
-  width: 100%;
-  padding-bottom: grid(6);
+  @include type.body;
+  @include page.text-block;
+  padding-bottom: 24px;
 }
 
 .interactive-section {
-  display: flex;
-  flex-direction: column;
-  align-self: center;
-  width: 100%;
-  max-width: calc(700px + #{grid(14)} + 440px);
-  padding-top: grid(4);
+  padding-top: 16px;
 }
 
 .display-controls {
-  margin-top: grid(8);
-  padding-bottom: grid(3);
-  border-bottom: 1px solid colors.$alt-neutral-88;
+  margin-top: 24px;
 }
 
 .small-multiples {
-  padding-top: grid(6);
+  display: block;
+  padding-top: 32px;
 }
