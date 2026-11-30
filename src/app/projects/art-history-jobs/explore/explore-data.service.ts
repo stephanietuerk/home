@@ -105,14 +105,10 @@ export class ExploreDataService {
           lineDef,
           dataForYearsRange
         );
-        let aggregatedData = filteredData;
-        if (lineDef.rank !== 'All') {
-          aggregatedData = this.getAggregatedDataForRankByYear(
-            aggregatedData,
-            filteredData,
-            lineDef
-          );
-        }
+        const aggregatedData = this.getAggregatedDataByYear(
+          filteredData,
+          lineDef
+        );
         if (selections.valueType === ValueType.percent) {
           const categoriesAccessor =
             this.getLineChartCategoriesAccessor(selections);
@@ -169,26 +165,21 @@ export class ExploreDataService {
     return filteredData;
   }
 
-  private getAggregatedDataForRankByYear(
-    data: JobDatum[],
-    filteredData: JobDatum[],
-    def: LineDef
-  ) {
-    const uniqueYears = [
-      ...new Set(filteredData.map((x) => x.year.getUTCFullYear())),
-    ];
-    data = uniqueYears.map((year) => {
-      const dataForYear = filteredData.filter(
-        (x) => x.year.getUTCFullYear() === year
-      );
-      const datumForYear = dataForYear[0];
-      if (dataForYear.length > 1) {
-        datumForYear.count = this.getSummedCountFromData(dataForYear);
-      }
-      datumForYear.rank = [def.rank];
-      return datumForYear;
+  /**
+   * One datum per year. Jobs with several ranks are in rows of their own, so a
+   * rank's count can be spread over many rows. Returns new objects, since the
+   * source data are shared by every selection.
+   */
+  private getAggregatedDataByYear(data: JobDatum[], def: LineDef): JobDatum[] {
+    const years = [...new Set(data.map((x) => x.year.getUTCFullYear()))];
+    return years.map((year) => {
+      const dataForYear = data.filter((x) => x.year.getUTCFullYear() === year);
+      return {
+        ...dataForYear[0],
+        rank: [def.rank],
+        count: this.getSummedCountFromData(dataForYear),
+      };
     });
-    return data;
   }
 
   private getSummedCountFromData(data: JobDatum[]): number {
@@ -216,19 +207,19 @@ export class ExploreDataService {
     allData: JobDatum[],
     categoriesAccessor: string
   ): void {
-    let allDatum;
+    let totalData: JobDatum[];
     const dataForYear = allData.filter(
       (d) => d.year.getUTCFullYear() === x.year.getUTCFullYear()
     );
     if (categoriesAccessor === JobProperty.tenure) {
-      allDatum = dataForYear.filter(
+      totalData = dataForYear.filter(
         (d) =>
           d.field === def.field &&
           d.tenure === 'All' &&
           d.rank.includes(def.rank)
       );
     } else if (categoriesAccessor === JobProperty.rank) {
-      allDatum = dataForYear.filter(
+      totalData = dataForYear.filter(
         (d) =>
           d.field === def.field &&
           d.tenure === def.tenure &&
@@ -236,14 +227,15 @@ export class ExploreDataService {
           d.rank[0] === 'All'
       );
     } else {
-      allDatum = dataForYear.filter(
+      totalData = dataForYear.filter(
         (d) =>
           d.field === 'All' &&
           d.tenure === def.tenure &&
           d.rank.includes(def.rank)
       );
     }
-    x.total = allDatum[0].count;
+    // Spread over several rows if it's for one rank, like the count
+    x.total = this.getSummedCountFromData(totalData);
     x.percent = x.total ? x.count / x.total : 0;
   }
 
