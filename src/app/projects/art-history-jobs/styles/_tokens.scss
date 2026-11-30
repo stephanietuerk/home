@@ -1,0 +1,93 @@
+// Every value the Art History Jobs styles share that isn't already a global
+// variable. Built on the global grid unit, colors, and viewport widths so it
+// moves with them.
+
+@use 'functions' as *;
+@use 'vars' as *;
+@use 'colors';
+
+// ---- Page ----
+$gutter: grid(6);
+$column-count: 4;
+$page-width: grid(307); // content plus a margin on each side
+$page-margin: grid(4);
+$page-margin-wide: grid(10); // at or below $wide
+$page-margin-narrow: grid(5); // at or below $narrow
+$text-measure: grid(160); // longest line where text isn't held by the grid
+
+// ---- Breakpoints ----
+// $wide and $medium have no global equivalent: they're where this page's
+// label column and four-across charts stop fitting.
+$wide: 1080px; // at or below: labels above content
+$medium: 860px; // at or below: half as many chart columns
+$narrow: $viewport-width-xs; // at or below: a single column
+$side-nav-labels: $viewport-width-xl; // at or below: arrows only
+
+// ---- Space ----
+$space-xs: grid(2);
+$space-sm: grid(4);
+$space-md: grid(6);
+$space-lg: grid(10);
+$space-section: grid(30);
+$space-section-compact: grid(20);
+
+// ---- Color ----
+$background: colors.$neutral-100;
+$overlay-background: rgba(var(--color-bg-rgb), 0.95);
+$positive: #1a7f37;
+$negative: #c62828;
+
+// ---- Lines ----
+$hairline: 1px;
+$stroke: 2px;
+$rule-heavy: $stroke solid colors.$text;
+$rule: $hairline solid colors.$text;
+$rule-light: $hairline solid colors.$alt-neutral-88;
+$control-border: $hairline solid colors.$alt-neutral-75;
+$stroke-data: 1.5px;
+$focus-outline: $stroke solid colors.$highlight-default;
+$focus-offset: $stroke;
+$nudge: 1px; // optical adjustments
+
+// ---- Controls and keys ----
+$control-padding-y: grid(1.5);
+$control-padding-x: grid(2);
+$segment-padding: grid(1.25) grid(3);
+$swatch-size: grid(2.5);
+$swatch-size-small: grid(2);
+$swatch-size-large: grid(3);
+$aside-label-width: grid(21); // fits "Change from"
+$slider-max-width: grid(120);
+$table-width: grid(108.5);
+$job-tooltip-width: grid(70);
+$tooltip-max-width-large: grid(85);
+$window-margin: grid(1); // closest a tooltip gets to the window's sides
+// Reaches no further past a slider's end than $page-margin-narrow
+$slider-touch-size: 2 * $page-margin-narrow;
+$touch-size: grid(11);
+$touch-padding-y: grid(2.5);
+$touch-padding-y-small: grid(2);
+$transition: 150ms ease;
+
+// ---- Type ----
+$size-display: grid(12);
+$line-display: grid(12);
+$size-display-narrow: grid(9);
+$line-display-narrow: grid(10);
+$size-heading: grid(5.5);
+$line-heading: grid(7);
+$size-body: grid(4);
+$line-body: grid(6);
+$size-small: grid(3.5);
+$line-small: grid(4.5);
+$size-caption: grid(3);
+$line-caption: grid(4);
+$size-axis: grid(2.75);
+$icon-scale: 0.75;
+$tracking-display: -0.02em;
+$tracking-heading: -0.005em;
+$tracking-body: 0;
+// Inter Tight is spaced for display sizes, so small text gets a little air
+$tracking-small: 0.01em;
+$underline-thickness: 1px;
+$underline-offset: 3px;

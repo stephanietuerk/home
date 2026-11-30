@@ -1,7 +1,11 @@
 <div
   class="job-rect"
-  (pointerenter)="showTooltip = true"
-  (pointerleave)="showTooltip = false"
+  [class.is-hovered]="showTooltip"
+  [class.is-highlighting]="schools.highlightedFields().length > 0"
+  (pointerenter)="onHover($event, true)"
+  (pointerleave)="onHover($event, false)"
+  (pointerup)="onPointerUp($event)"
+  #square
   cdkOverlayOrigin
   #origin="cdkOverlayOrigin"
 >
@@ -9,7 +13,7 @@
     <div
       class="field-rect"
       [style.--color]="
-        schools.highlightedFields().includes(field)
+        showTooltip || schools.highlightedFields().includes(field)
           ? (field | appColorForField)
           : null
       "
@@ -19,30 +23,33 @@
 </div>
 <ng-template
   cdkConnectedOverlay
+  cdkConnectedOverlayPanelClass="job-tooltip-pane"
   [cdkConnectedOverlayOrigin]="origin"
   [cdkConnectedOverlayOpen]="showTooltip"
   [cdkConnectedOverlayPositions]="[
     {
       originX: 'center',
-      originY: 'bottom',
+      originY: 'top',
       overlayX: 'center',
       overlayY: 'bottom',
-      offsetY: -14,
+      offsetY: 2,
     },
   ]"
+  (positionChange)="keepTooltipInWindow()"
+  (overlayOutsideClick)="onOutsideClick($event, square)"
   (detach)="showTooltip = false"
-  ><div class="job-tooltip-container"
+  ><div class="job-tooltip-container" (pointerup)="showTooltip = false"
     ><div class="tooltip">
-      <p class="year">{{ year }}</p>
-      @for (field of job.field; track field) {
-        <p
-          class="field"
-          [class.last]="$last"
-          [style.--color]="field | appColorForField"
-        >
-          <span class="field-swatch" aria-hidden="true"></span>{{ field }}
-        </p>
-      }
+      <div class="fields">
+        @for (field of job.field; track field) {
+          <p class="field" [style.--color]="field | appColorForField">
+            <span class="field-swatch" aria-hidden="true"></span>{{ field }}
+          </p>
+        }
+      </div>
+      <div class="year characteristic"
+        ><p class="label">Year</p><p class="value">{{ year }}</p></div
+      >
       <div class="tenure characteristic"
         ><p class="label">Tenure status</p
         ><p class="value">{{ job.tenure }}</p></div

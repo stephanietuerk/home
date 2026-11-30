@@ -26,6 +26,7 @@
       <svg:g
         vic-primary-marks-stacked-area
         [config]="vm.dataConfig"
+        [holdOnTap]="true"
         [vicStackedAreaHoverMoveActions]="hoverAndMoveActions"
         (vicStackedAreaHoverMoveOutput)="updateTooltipForNewOutput($event)"
       >
@@ -59,6 +60,7 @@
     <div
       *ngIf="tooltipData$ | async as tooltipData"
       class="summary-chart-tooltip"
+      [style.--tooltip-x]="tooltipX"
       [style.height.px]="
         tooltipData.svgHeight -
         vm.chartConfig.margin.top -
@@ -70,10 +72,10 @@
         <div class="year-row">
           <p class="tooltip-label x">{{ tooltipData.data[0].values.x }}</p>
           <p
-            ><span class="total-label">total:</span>
-            <span class="total-value"
-              >{{ tooltipData | appGetTotalFromData: 'count' }}</span
-            ></p
+            ><span class="total-label">Total</span>
+            <span class="total-value">{{
+              tooltipData | appGetTotalFromData: 'count'
+            }}</span></p
           >
         </div>
         @for (datum of tooltipData.data; track $index) {

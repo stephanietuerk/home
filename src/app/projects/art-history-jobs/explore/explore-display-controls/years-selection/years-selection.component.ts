@@ -24,7 +24,6 @@ export interface YearsSelection {
   imports: [],
   templateUrl: './years-selection.component.html',
   styleUrls: [
-    '../../../styles/art-history-jobs.scss',
     '../../../styles/noui-art-history.scss',
     './years-selection.component.scss',
   ],
@@ -84,13 +83,6 @@ export class YearsSelectionComponent extends Unsubscribe implements OnInit {
         { 'aria-label': 'lower year handle' },
         { 'aria-label': 'upper year handle' },
       ],
-      pips: {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        mode: 'steps' as any,
-        density: 0,
-        // Ticks every five years, matching the summary's year slider
-        filter: (value: number) => (value % 5 === 0 ? 1 : -1),
-      },
     });
     this.slider.nativeElement.classList.add(
       'noUi-art-history',

@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   signal,
@@ -22,7 +23,7 @@ import {
 import { HoverMoveAction } from '../../../../../shared/components/viz/events';
 import {
   LinesEventOutput,
-  LinesHoverMoveDefaultStyles,
+  LinesHoverMoveDefaultMarkersStyles,
   LinesHoverMoveDirective,
   LinesHoverMoveEmitTooltipData,
   VicLinesConfigBuilder,
@@ -36,13 +37,16 @@ import {
   VicHtmlTooltipConfigBuilder,
   VicHtmlTooltipModule,
 } from '../../../../../shared/components/viz/tooltips';
-import { JobDatum } from '../../../art-history-data.model';
 import { artHistoryFormatSpecifications } from '../../../art-history-jobs.constants';
 import { ValueType } from '../../explore-selections/explore-selections.model';
 import {
   ExplorePanelContext,
   ExploreSeries,
+  ExploreSeriesDatum,
 } from '../explore-small-multiples.model';
+
+// Set apart from field colors
+const smallSeriesColor = 'var(--color-neutral-70)';
 
 const formats = artHistoryFormatSpecifications.explore.chart;
 
@@ -83,23 +87,27 @@ export class ExploreMultiplePanelComponent {
   series = input.required<ExploreSeries>();
   context = input.required<ExplorePanelContext>();
 
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private chart = inject(VicChartConfigBuilder);
-  private lines = inject(VicLinesConfigBuilder<JobDatum>);
+  private lines = inject(VicLinesConfigBuilder<ExploreSeriesDatum>);
   private xAxis = inject(VicXQuantitativeAxisConfigBuilder<Date>);
   private yAxis = inject(VicYQuantitativeAxisConfigBuilder<number>);
   private rules = inject(VicQuantitativeRulesConfigBuilder<number>);
   private tooltip = inject(VicHtmlTooltipConfigBuilder);
 
   margin: ElementSpacing = { top: 8, right: 8, bottom: 24, left: 36 };
-  hoverActions: HoverMoveAction<LinesHoverMoveDirective<JobDatum>>[] = [
-    new LinesHoverMoveDefaultStyles(),
-    new LinesHoverMoveEmitTooltipData(),
-  ];
-  tooltipData = signal<LinesEventOutput<JobDatum> | null>(null);
+  hoverActions: HoverMoveAction<LinesHoverMoveDirective<ExploreSeriesDatum>>[] =
+    [
+      // Not the default line styles, which grey out the other runs of years
+      new LinesHoverMoveDefaultMarkersStyles(),
+      new LinesHoverMoveEmitTooltipData(),
+    ];
+  tooltipData = signal<LinesEventOutput<ExploreSeriesDatum> | null>(null);
 
   chartConfig = this.chart
     .margin(this.margin)
-    .width(280)
+    // The most the chart can grow to; it otherwise fills its grid column
+    .width(560)
     .height(140)
     .resize({ width: true, height: false })
     .getConfig();
@@ -111,7 +119,11 @@ export class ExploreMultiplePanelComponent {
       this.lines
         .data(series.data)
         .xDate((x) =>
-          x.valueAccessor((d) => d.year).formatSpecifier(formats.value.year)
+          x
+            .valueAccessor((d) => d.year)
+            // Not from the data, which can be missing years
+            .domain(this.context().xTickValues as [Date, Date])
+            .formatSpecifier(formats.value.year)
         )
         .y((y) =>
           y
@@ -121,13 +133,20 @@ export class ExploreMultiplePanelComponent {
         )
         .stroke((stroke) =>
           stroke.color((color) =>
-            color.valueAccessor(() => series.name).scale(() => series.color)
+            // A line for each run of years, so gaps aren't drawn across
+            color
+              .valueAccessor((d) => `${series.name} ${d.run}`)
+              .scale(() => this.lineColor())
           )
         )
-        // Hidden until hover; the default hover styles then show only the
+        // Hidden until hover, unless it's a lone year; the default hover styles then show only the
         // point nearest the pointer, enlarged
         .pointMarkers((markers) =>
-          markers.display(false).radius(2).growByOnHover(1.5)
+          markers
+            .display((d) => d.isLone)
+            .radius(2)
+            .growByOnHover(1.5)
+            .class((d) => (d.isLone ? 'is-lone' : ''))
         )
         .getConfig()
     );
@@ -135,7 +154,9 @@ export class ExploreMultiplePanelComponent {
 
   rulesConfig = computed(() =>
     this.rules
-      .data([this.series().compareValue])
+      .data(
+        this.series().compareValue === null ? [] : [this.series().compareValue]
+      )
       .orientation('horizontal')
       .color('currentColor')
       .stroke((stroke) => stroke.dasharray('3 3').width(1))
@@ -171,6 +192,7 @@ export class ExploreMultiplePanelComponent {
       .show(!!data)
       .linesPosition([
         {
+          overlayX: 'start',
           offsetX: data?.positionX,
           // The library places the tooltip's bottom edge at this point;
           // leave room for the hover dot
@@ -180,10 +202,28 @@ export class ExploreMultiplePanelComponent {
       .getConfig();
   });
 
+  /** The hovered point's position in the window, for the tooltip's styles */
+  tooltipX = computed(() => {
+    const data = this.tooltipData();
+    if (!data) return null;
+    const { left } = this.host.nativeElement.getBoundingClientRect();
+    return `${left + data.positionX}px`;
+  });
+
   endValueLabel = computed(() =>
     this.context().valueType === ValueType.percent
       ? format(formats.value.percent)(this.series().endValue)
       : formatCount(this.series().endValue)
+  );
+
+  overallShareLabel = computed(() =>
+    format('.0%')(this.series().overall.share)
+  );
+
+  overallTotalLabel = computed(() => formatCount(this.series().overall.total));
+
+  lineColor = computed(() =>
+    this.series().overall?.isSmall ? smallSeriesColor : this.series().color
   );
 
   changeLabel = computed(() => {

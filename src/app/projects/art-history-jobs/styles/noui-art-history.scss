@@ -1,12 +1,14 @@
+@use 'tokens';
 @use 'sass:math';
 @use 'vars' as *;
 @use 'placeholders' as *;
 @use 'functions' as *;
 @use 'colors';
+@use 'type';
 @import 'nouislider/dist/nouislider.min.css';
 
 .noUi-art-history {
-  $track-size: grid(3);
+  $track-size: grid(1);
 
   &.noUi-target {
     background: none;
@@ -19,25 +21,24 @@
   }
 
   .noUi-connects {
-    background: #e8e8e8;
+    background: colors.$alt-neutral-88;
     height: $track-size;
-    border-radius: math.div($track-size, 2);
   }
 
-  // A step darker than the track, so a selected range reads without the
-  // bright highlight color
   .noUi-connect {
-    background: colors.$alt-neutral-75;
+    background: colors.$text;
   }
 
   .noUi-handle {
-    $size: grid(5);
+    $size: grid(4);
     width: $size;
     height: $size;
     border-radius: 50%;
-    box-shadow: var(--showdow-sm-ultra-soft);
-    top: -4px;
-    right: -10px;
+    background: tokens.$background;
+    border: tokens.$rule-heavy;
+    box-shadow: none;
+    top: math.div($track-size - $size, 2);
+    right: math.div($size, -2);
 
     &:before,
     &:after {
@@ -45,37 +46,23 @@
     }
   }
 
+  // A finger-sized area around the handle
+  .noUi-touch-area {
+    @media (pointer: coarse) {
+      $reach: math.div(tokens.$slider-touch-size, -2);
+      position: absolute;
+      inset: calc(50% + #{$reach});
+      width: tokens.$slider-touch-size;
+      height: tokens.$slider-touch-size;
+    }
+  }
+
   .noUi-tooltip {
     border: none;
     padding: 0;
     color: unset;
-    font-size: 0.85rem;
+    @include type.small;
+    bottom: 130%;
     background: transparent;
-  }
-
-  // noUiSlider gives the pips container a default height of 80px, which
-  // hangs below the slider and can cover nearby controls. Size it to the tick
-  // marks and let clicks pass through (the ticks aren't interactive).
-  .noUi-pips-horizontal {
-    height: auto;
-    pointer-events: none;
-  }
-
-  .noUi-pips {
-    padding: 0;
-
-    .noUi-value {
-      font-size: 0.8rem;
-      line-height: 1.2rem;
-      top: -4px;
-      color: colors.$alt-neutral-75;
-      display: none;
-    }
-
-    .noUi-marker {
-      height: 8px;
-      width: 1px;
-      background: colors.$alt-neutral-75;
-    }
   }
 }

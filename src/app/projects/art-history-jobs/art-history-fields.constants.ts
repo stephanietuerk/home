@@ -2,7 +2,7 @@ import { enDash } from 'src/app/core/constants/text.constants';
 import { Field } from './art-history-fields.model';
 
 export const artHistoryJobsColors = {
-  brightBlue: '#0088FF',
+  black: '#191c1d',
   powderPink: '#eda4ba',
   brightMint: '#38f0ac',
   darkGreen: '#40655e',
@@ -26,7 +26,7 @@ export const artHistoryJobsColors = {
 export const artHistoryFields: Field[] = [
   {
     name: { full: 'All', short: 'All' },
-    color: artHistoryJobsColors.brightBlue,
+    color: artHistoryJobsColors.black,
     selected: true,
     sort: 0,
   },

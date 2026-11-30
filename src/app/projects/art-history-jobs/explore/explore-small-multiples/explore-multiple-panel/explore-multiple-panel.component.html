@@ -1,12 +1,21 @@
-<div class="panel">
+<div class="panel" [class.is-small]="series().overall?.isSmall">
   <div class="panel-header">
     <p class="panel-name">{{ series().name }}</p>
     <p class="panel-values">
-      <span class="number">{{ endValueLabel() }}</span> in
-      {{ context().endYear }}
-      <span class="separator" aria-hidden="true">·</span>
-      <span class="number">{{ changeLabel() }}</span> vs.
-      {{ context().compareLabel }}
+      @if (series().overall; as overall) {
+        @if (overall.share !== null) {
+          <span class="number">{{ overallShareLabel() }}</span> of
+          <span class="number">{{ overallTotalLabel() }}</span> jobs
+        } @else {
+          No jobs
+        }
+      } @else {
+        <span class="number">{{ endValueLabel() }}</span> in
+        {{ context().endYear }}
+        <span class="separator" aria-hidden="true">·</span>
+        <span class="number">{{ changeLabel() }}</span> vs.
+        {{ context().compareLabel }}
+      }
     </p>
   </div>
   <vic-xy-chart [config]="chartConfig" class="panel-chart">
@@ -21,6 +30,7 @@
       <svg:g
         vic-primary-marks-lines
         [config]="linesConfig()"
+        [holdOnTap]="true"
         [vicLinesHoverMoveActions]="hoverActions"
         (vicLinesHoverMoveOutput)="tooltipData.set($event)"
       >
@@ -34,7 +44,10 @@
   <ng-template #tooltipTemplate>
     @if (tooltipData(); as data) {
       @let values = tooltipValues();
-      <div class="explore-panel-tooltip-content">
+      <div
+        class="explore-panel-tooltip-content"
+        [style.--tooltip-x]="tooltipX()"
+      >
         <p class="tooltip-year">{{ data.values.x }}</p>
         @if (values?.percent) {
           <p class="tooltip-percent">{{ values.percent }}</p>

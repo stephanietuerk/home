@@ -1,7 +1,14 @@
 <p class="description">
-  Hover over the chart to see counts of jobs by fields for individual years.
-  Hover over a field in the table to see it on its own in the chart; click to
-  keep it there.
+  <span class="for-mouse">Hover over</span><span class="for-touch">Tap</span>
+  the chart to see counts of jobs by fields for individual years.
+  <span class="for-mouse"
+    >Hover over a field in the table to see it on its own in the chart; click to
+    retain that view.</span
+  >
+  <span class="for-touch"
+    >Tap a field in the table to see it on its own in the chart; tap it again to
+    see them all.</span
+  >
 </p>
 @if (summaryService.sortedTableData$ | async; as tableData) {
   <div class="summary-layout">
@@ -10,7 +17,9 @@
         <div class="data-note">
           <p class="data-note-line">
             Last complete year:
-            <span class="data-note-emphasis">{{ yearInfo.lastCompleteYear }}</span>
+            <span class="data-note-emphasis">{{
+              yearInfo.lastCompleteYear
+            }}</span>
           </p>
           <p class="data-note-line">
             <svg
@@ -34,12 +43,16 @@
                     x2="0"
                     y2="6"
                     stroke="white"
-                    stroke-width="2"
-                    stroke-opacity="0.75"
+                    stroke-width="3"
+                    stroke-opacity="1"
                   ></line>
                 </pattern>
               </defs>
-              <rect class="in-progress-swatch-base" width="14" height="14"></rect>
+              <rect
+                class="in-progress-swatch-base"
+                width="14"
+                height="14"
+              ></rect>
               <rect
                 width="14"
                 height="14"
@@ -51,7 +64,10 @@
           <!-- Always rendered (hidden when nothing is frozen) so the chart
                and table don't shift when a field is frozen -->
           @let pinnedField = summaryService.pinnedField$ | async;
-          <p class="data-note-line pinned-note" [class.is-hidden]="!pinnedField">
+          <p
+            class="data-note-line pinned-note"
+            [class.is-hidden]="!pinnedField"
+          >
             Showing only
             <span class="pinned-note-field">{{ pinnedField }}</span>
             <button
@@ -63,7 +79,10 @@
             </button>
           </p>
         </div>
-        @if (summaryService.selectedComparisonYear$ | async; as comparisonYear) {
+        @if (
+          summaryService.selectedComparisonYear$ | async;
+          as comparisonYear
+        ) {
           <div class="comparison-year">
             <span class="comparison-year-label" id="comparison-year-label"
               >Year for comparison</span

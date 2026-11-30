@@ -1,36 +1,70 @@
+@use '../../styles/tokens';
 @use 'functions' as *;
-@use 'typography' as *;
 @use 'colors';
+@use '../../styles/controls';
+@use '../../styles/grid' as page;
+@use '../../styles/type';
 
 :host {
   display: block;
 }
 
 .display-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: grid(10);
-  row-gap: grid(4);
+  @include controls.controls-grid;
+
+  // "Percent of" and "Change from" are in page columns 3 and 4, one under the
+  // other if both apply
+  @include page.above(tokens.$wide) {
+    grid-template-columns: repeat(tokens.$column-count, minmax(0, 1fr));
+  }
 }
 
 .control {
-  display: flex;
-  align-items: center;
-  gap: grid(3);
+  display: contents;
+}
+
+.control.aside {
+  @include page.above(tokens.$wide) {
+    grid-column: 3 / span 2;
+    display: flex;
+    align-items: baseline;
+    gap: tokens.$space-sm;
+
+    // The same width for each, so their controls line up
+    .control-label {
+      flex-shrink: 0;
+      width: tokens.$aside-label-width;
+    }
+  }
 }
 
 .control-label {
-  @include label-2xs-caps;
-  white-space: nowrap;
+  @include type.label;
+
+  @include page.below(tokens.$wide) {
+    .control:not(:first-child) & {
+      padding-top: tokens.$space-sm;
+    }
+  }
 }
 
-.control.years {
-  flex-grow: 1;
-  max-width: 420px;
-}
-
+// Columns 2 and 3
 .years-slider {
   display: block;
-  flex-grow: 1;
+  grid-column: span 2;
+
+  @include page.below(tokens.$wide) {
+    grid-column: auto;
+    max-width: tokens.$slider-max-width;
+  }
+}
+
+.control.years .control-label {
+  // Starts a row even without "Change from" to fill the one above
+  grid-column-start: 1;
+}
+
+.years .control-label,
+.years-slider {
+  align-self: center;
 }

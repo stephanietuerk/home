@@ -1,64 +1,59 @@
-@use 'vars' as *;
-@use 'placeholders' as *;
+@use '../styles/tokens';
 @use 'functions' as *;
-@use 'typography' as *;
 @use 'colors';
+@use '../styles/grid' as page;
+@use '../styles/type';
 
 :host {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  display: block;
   width: 100%;
 }
 
 .description {
-  max-width: var(--max-text-width);
-  line-height: 1.65;
-  align-self: center;
-  width: 100%;
+  @include type.body;
+  @include page.text-block;
+  min-height: 2 * tokens.$line-heading; // room for a two-line heading in column 1
+  padding-bottom: tokens.$space-md;
 
-  &:not(:last-child) {
-    padding-bottom: grid(2);
+  @include page.below(tokens.$wide) {
+    min-height: 0;
   }
 }
 
-// Holds the controls row and the chart/table row so the controls span the
-// same width as the content below them.
-.summary-layout {
-  display: flex;
-  flex-direction: column;
-  align-self: center;
-  width: 100%;
-  // chart max-width + gap + table width
-  max-width: calc(700px + #{grid(14)} + 440px);
+// The chart spans five of eight half-columns and the table three; the controls
+// row shares the split so the slider lines up with the table.
+.summary-controls,
+.charts-container {
+  display: grid;
+  grid-template-columns:
+    calc(62.5% - #{tokens.$gutter * 0.375})
+    minmax(0, 1fr);
+  column-gap: tokens.$gutter;
+
+  // Narrower than this, the table needs a fixed share of the width
+  @include page.below(tokens.$wide) {
+    grid-template-columns: minmax(0, 1fr) tokens.$table-width;
+  }
+
+  @include page.below(tokens.$medium) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .summary-controls {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: grid(8);
-  padding-top: grid(4);
-  padding-bottom: grid(2);
-  border-bottom: 1px solid colors.$alt-neutral-88;
-
-  @media screen and (max-width: 840px) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: grid(4);
-  }
+  align-items: end;
+  padding: tokens.$space-md 0;
+  row-gap: tokens.$space-sm;
 }
 
 .data-note {
   display: flex;
   flex-direction: column;
-  gap: grid(1);
+  gap: grid(0.5);
 }
 
 .data-note-line {
-  @include font-sans-regular;
-  font-size: 0.85rem;
-  line-height: 1.4;
+  @include type.small;
   display: flex;
   align-items: center;
   gap: grid(1.5);
@@ -74,25 +69,14 @@
   }
 }
 
-.pinned-note-field {
-  @include font-sans-medium;
+.pinned-note-field,
+.data-note-emphasis {
+  @include type.label;
 }
 
 .show-all-button {
-  @include font-sans-medium;
-  appearance: none;
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: inherit;
-  color: colors.$highlight-default;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-
-.data-note-emphasis {
-  @include font-mono-standard-medium;
+  @include type.link;
+  @include type.small;
 }
 
 .in-progress-swatch {
@@ -107,60 +91,33 @@
 .comparison-year {
   display: flex;
   align-items: center;
-  gap: grid(3);
+  gap: grid(4);
 }
 
 .comparison-year-label {
-  @include label-2xs-caps;
+  @include type.label;
   white-space: nowrap;
 }
 
 .comparison-year-slider {
-  width: 260px;
-
-  @media screen and (max-width: 840px) {
-    width: auto;
-    flex-grow: 1;
-  }
+  flex-grow: 1;
 }
 
 .charts-container {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  padding-top: grid(4);
-  gap: grid(14);
-
-  @media screen and (max-width: 1000px) {
-    gap: grid(8);
-  }
-
-  @media screen and (max-width: 840px) {
-    flex-direction: column;
-    width: 100%;
-    align-items: center;
-
-    .chart-component {
-      width: 100%;
-      padding-right: grid(6);
-      margin-bottom: 0;
-    }
-  }
+  align-items: end;
 }
 
 .chart-component {
-  display: flex;
-  flex-direction: column;
-  max-width: 700px;
-  flex-shrink: 1;
-  flex-grow: 1;
   min-width: 0;
   // Pull the chart down by its bottom margin so the x-axis line, not the
   // bottom of the tick labels, lines up with the bottom of the table.
-  margin-bottom: calc(-1 * var(--chart-margin-bottom, 0px));
+  margin-bottom: calc(-1 * var(--chart-margin-bottom, #{grid(0)}));
+
+  @include page.below(tokens.$medium) {
+    margin-bottom: 0;
+  }
 }
 
 .table-component {
-  flex-basis: 440px;
-  flex-shrink: 0;
+  min-width: 0;
 }

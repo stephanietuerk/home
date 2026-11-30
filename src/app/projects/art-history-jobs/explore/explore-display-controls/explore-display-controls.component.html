@@ -9,17 +9,30 @@
         (valueChange)="dataService.updateSelections({ valueType: $event })"
       ></app-segmented-control>
     </div>
-    <div class="control">
-      <span class="control-label">Change from</span>
-      <app-segmented-control
-        ariaLabel="Measure change from"
-        [options]="vm.changeOptions"
-        [value]="vm.changeIsAverage"
-        (valueChange)="
-          dataService.updateSelections({ changeIsAverage: $event })
-        "
-      ></app-segmented-control>
-    </div>
+    @if (vm.percentBaseOptions.length) {
+      <div class="control aside percent-base">
+        <span class="control-label">Percent of</span>
+        <app-segmented-control
+          ariaLabel="Percent of"
+          [options]="vm.percentBaseOptions"
+          [value]="vm.percentBase"
+          (valueChange)="dataService.updateSelections({ percentBase: $event })"
+        ></app-segmented-control>
+      </div>
+    }
+    @if (vm.showChange) {
+      <div class="control aside change">
+        <span class="control-label">Change from</span>
+        <app-segmented-control
+          ariaLabel="Measure change from"
+          [options]="vm.changeOptions"
+          [value]="vm.changeIsAverage"
+          (valueChange)="
+            dataService.updateSelections({ changeIsAverage: $event })
+          "
+        ></app-segmented-control>
+      </div>
+    }
     <div class="control years">
       <span class="control-label" id="explore-years-label">Years</span>
       <app-years-selection

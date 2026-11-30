@@ -6,12 +6,11 @@
         <svg width="20" height="8" aria-hidden="true" class="key-rule">
           <line x1="0" y1="4" x2="20" y2="4"></line>
         </svg>
-        {{
-          vm.context.compareLabel === 'avg.'
-            ? 'Average for the years shown'
-            : vm.context.compareLabel + ' value'
-        }}
+        {{ vm.keyLabel }}
       </p>
+      @if (vm.smallNote) {
+        <p class="grid-key">{{ vm.smallNote }}</p>
+      }
     </div>
     @if (vm.series.length) {
       <div class="grid">

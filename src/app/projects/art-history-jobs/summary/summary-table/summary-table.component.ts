@@ -72,6 +72,20 @@ export class SummaryTableComponent implements OnChanges {
     }
   }
 
+  // Touches hover a row and never leave it, so only a mouse or pen previews
+  onRowHover(event: PointerEvent, field: string | null): void {
+    if (event.pointerType !== 'touch') {
+      this.hoveredRow.emit(field);
+    }
+  }
+
+  // Keyboard focus previews a row; focus from a click or tap doesn't
+  onRowFocus(event: FocusEvent, field: string): void {
+    if ((event.target as HTMLElement).matches(':focus-visible')) {
+      this.hoveredRow.emit(field);
+    }
+  }
+
   getTextColor(field: string): string {
     return this.fieldsService.getColorForField(field);
   }

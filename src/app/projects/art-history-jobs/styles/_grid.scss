@@ -1,0 +1,88 @@
+// The Art History Jobs page grid, after Müller-Brockmann: four equal columns
+// with a gutter between them. Headings and control labels sit in column 1; text and
+// controls start at column 2. Below $wide, labels sit above their content.
+
+@use 'tokens';
+
+@mixin below($width) {
+  @media screen and (max-width: $width) {
+    @content;
+  }
+}
+
+@mixin above($width) {
+  @media screen and (min-width: #{$width + 1px}) {
+    @content;
+  }
+}
+
+// Devices whose main input is a finger
+@mixin touch {
+  @media (pointer: coarse) {
+    @content;
+  }
+}
+
+// A label column the width of grid column 1, and everything else
+@mixin label-grid($row-gap) {
+  display: grid;
+  // (100% - 3 gutters) / 4
+  grid-template-columns: calc(25% - #{tokens.$gutter * 0.75}) minmax(0, 1fr);
+  column-gap: tokens.$gutter;
+  row-gap: $row-gap;
+
+  @include below(tokens.$wide) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: tokens.$space-xs;
+  }
+}
+
+// Starts an element at column 2
+@mixin from-column-2 {
+  margin-left: calc(25% + #{tokens.$gutter * 0.25});
+
+  @include below(tokens.$wide) {
+    margin-left: 0;
+  }
+}
+
+// Introductory text: columns 2 and 3
+@mixin text-block {
+  @include from-column-2;
+  width: calc(50% - #{tokens.$gutter * 0.5});
+
+  @include below(tokens.$wide) {
+    width: 100%;
+    max-width: tokens.$text-measure;
+  }
+}
+
+// A subheading beside its text, hung in column 1. Goes inside a text-block,
+// which is two columns and a gutter wide.
+@mixin side-heading {
+  float: left;
+  width: calc(50% - #{tokens.$gutter * 0.5});
+  margin-left: calc(-50% - #{tokens.$gutter * 0.5});
+
+  @include below(tokens.$wide) {
+    float: none;
+    width: auto;
+    margin-left: 0;
+  }
+}
+
+// One chart per grid column
+@mixin chart-grid($row-gap: tokens.$space-lg) {
+  display: grid;
+  grid-template-columns: repeat(tokens.$column-count, minmax(0, 1fr));
+  column-gap: tokens.$gutter;
+  row-gap: $row-gap;
+
+  @include below(tokens.$medium) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include below(tokens.$narrow) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

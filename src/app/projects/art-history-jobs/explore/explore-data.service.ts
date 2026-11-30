@@ -10,7 +10,8 @@ import {
 } from 'rxjs/operators';
 import { JobDatum, JobProperty, LineDef } from '../art-history-data.model';
 import { ArtHistoryDataService } from '../art-history-data.service';
-import { EntityCategory, ExploreChartTitle } from './explore-data.model';
+import { EntityCategory } from './explore-data.model';
+import { isShareOfCategory } from './explore-percent-base';
 import {
   fieldValueOptions,
   rankValueOptions,
@@ -19,6 +20,7 @@ import {
 import {
   ExploreSelections,
   FilterType,
+  PercentBase,
   ValueType,
   VariableOption,
 } from './explore-selections/explore-selections.model';
@@ -27,6 +29,7 @@ import {
 export class ExploreDataService {
   defaultSelections: ExploreSelections = {
     valueType: ValueType.percent,
+    percentBase: PercentBase.filters,
     years: {
       start: undefined,
       end: undefined,
@@ -105,19 +108,21 @@ export class ExploreDataService {
           lineDef,
           dataForYearsRange
         );
-        let aggregatedData = filteredData;
-        if (lineDef.rank !== 'All') {
-          aggregatedData = this.getAggregatedDataForRankByYear(
-            aggregatedData,
-            filteredData,
-            lineDef
-          );
-        }
+        const aggregatedData = this.getAggregatedDataByYear(
+          filteredData,
+          lineDef
+        );
         if (selections.valueType === ValueType.percent) {
           const categoriesAccessor =
             this.getLineChartCategoriesAccessor(selections);
           aggregatedData.forEach((x) => {
-            this.setPercentValueOnDatum(x, lineDef, data, categoriesAccessor);
+            this.setPercentValueOnDatum(
+              x,
+              lineDef,
+              data,
+              categoriesAccessor,
+              isShareOfCategory(categoriesAccessor, selections)
+            );
           });
         } else {
           aggregatedData.forEach((x) => {
@@ -169,26 +174,21 @@ export class ExploreDataService {
     return filteredData;
   }
 
-  private getAggregatedDataForRankByYear(
-    data: JobDatum[],
-    filteredData: JobDatum[],
-    def: LineDef
-  ) {
-    const uniqueYears = [
-      ...new Set(filteredData.map((x) => x.year.getUTCFullYear())),
-    ];
-    data = uniqueYears.map((year) => {
-      const dataForYear = filteredData.filter(
-        (x) => x.year.getUTCFullYear() === year
-      );
-      const datumForYear = dataForYear[0];
-      if (dataForYear.length > 1) {
-        datumForYear.count = this.getSummedCountFromData(dataForYear);
-      }
-      datumForYear.rank = [def.rank];
-      return datumForYear;
+  /**
+   * One datum per year. Jobs with several ranks are in rows of their own, so a
+   * rank's count can be spread over many rows. Returns new objects, since the
+   * source data are shared by every selection.
+   */
+  private getAggregatedDataByYear(data: JobDatum[], def: LineDef): JobDatum[] {
+    const years = [...new Set(data.map((x) => x.year.getUTCFullYear()))];
+    return years.map((year) => {
+      const dataForYear = data.filter((x) => x.year.getUTCFullYear() === year);
+      return {
+        ...dataForYear[0],
+        rank: [def.rank],
+        count: this.getSummedCountFromData(dataForYear),
+      };
     });
-    return data;
   }
 
   private getSummedCountFromData(data: JobDatum[]): number {
@@ -214,21 +214,26 @@ export class ExploreDataService {
     x: JobDatum,
     def: LineDef,
     allData: JobDatum[],
-    categoriesAccessor: string
+    categoriesAccessor: EntityCategory,
+    ofCategory: boolean
   ): void {
-    let allDatum;
+    let totalData: JobDatum[];
     const dataForYear = allData.filter(
       (d) => d.year.getUTCFullYear() === x.year.getUTCFullYear()
     );
-    if (categoriesAccessor === JobProperty.tenure) {
-      allDatum = dataForYear.filter(
+    if (ofCategory) {
+      const all: LineDef = { field: 'All', tenure: 'All', rank: 'All' };
+      const total = { ...all, [categoriesAccessor]: def[categoriesAccessor] };
+      totalData = this.getFilteredDataForLineDef(total, dataForYear);
+    } else if (categoriesAccessor === JobProperty.tenure) {
+      totalData = dataForYear.filter(
         (d) =>
           d.field === def.field &&
           d.tenure === 'All' &&
           d.rank.includes(def.rank)
       );
     } else if (categoriesAccessor === JobProperty.rank) {
-      allDatum = dataForYear.filter(
+      totalData = dataForYear.filter(
         (d) =>
           d.field === def.field &&
           d.tenure === def.tenure &&
@@ -236,15 +241,18 @@ export class ExploreDataService {
           d.rank[0] === 'All'
       );
     } else {
-      allDatum = dataForYear.filter(
+      totalData = dataForYear.filter(
         (d) =>
           d.field === 'All' &&
           d.tenure === def.tenure &&
           d.rank.includes(def.rank)
       );
     }
-    x.total = allDatum[0].count;
-    x.percent = x.total ? x.count / x.total : 0;
+    // Spread over several rows if it's for one rank, like the count
+    x.total = this.getSummedCountFromData(totalData);
+    // A category with no jobs in a year has no share of them, rather than 0%
+    const empty = ofCategory ? undefined : 0;
+    x.percent = x.total ? x.count / x.total : empty;
   }
 
   private transformDataRankToString(data: JobDatum[]): JobDatum[] {
@@ -439,52 +447,5 @@ export class ExploreDataService {
       }
     }
     return update;
-  }
-
-  getChartTitle(
-    entityCategory: EntityCategory,
-    selections: ExploreSelections
-  ): ExploreChartTitle {
-    let fields = '';
-    let disaggregation;
-    let tenureSelection;
-    let rankSelection;
-    let tenureAndRankString = '';
-    if (entityCategory === JobProperty.field) {
-      if (selections.fieldUse === FilterType.disaggregate) {
-        disaggregation = 'by field';
-        if (selections.valueType === ValueType.percent) {
-          fields = 'all';
-        }
-      }
-      if (
-        selections.tenureUse === FilterType.filter &&
-        selections.tenureValues[0] !== tenureValueOptions[0].label
-      ) {
-        tenureSelection = selections.tenureValues[0];
-      }
-      if (
-        selections.rankUse === FilterType.filter &&
-        selections.rankValues[0] !== rankValueOptions[0].label
-      ) {
-        rankSelection = selections.rankValues[0];
-      }
-      tenureAndRankString = `${tenureSelection ?? ''}${
-        tenureSelection && rankSelection ? ',' : ''
-      } ${rankSelection ?? ''}`;
-    } else {
-      fields = selections.fieldValues.join('');
-      if (entityCategory === JobProperty.tenure) {
-        disaggregation = 'by tenure status';
-      } else if (entityCategory === JobProperty.rank) {
-        disaggregation = 'by rank';
-      }
-    }
-    return {
-      valueType: selections.valueType,
-      fields: fields.toLowerCase(),
-      tenureAndRank: tenureAndRankString,
-      disaggregation,
-    };
   }
 }

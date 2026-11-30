@@ -1,6 +1,9 @@
+@use '../../../styles/tokens';
 @use 'functions' as *;
 @use 'typography' as *;
 @use 'colors';
+@use '../../../styles/tooltip';
+@use '../../../styles/type';
 
 // Each panel spans three rows of the parent grid (name, values, chart) and
 // shares them through subgrid, so names of different lengths still leave the
@@ -21,25 +24,29 @@ app-explore-multiple-panel {
 }
 
 .panel-name {
-  @include label-xs;
-  // Names can run to three lines
-  line-height: 1.25;
+  @include type.label;
   align-self: end;
 }
 
 .panel-values {
-  @include label-2xs;
+  @include type.caption;
   padding-top: grid(0.5);
   padding-bottom: grid(1);
   color: colors.$alt-neutral-55;
 
   .number {
-    @include label-2xs(numeric);
     color: colors.$text;
   }
 
   .separator {
     padding: 0 grid(1);
+  }
+}
+
+.panel.is-small {
+  .panel-name,
+  .panel-values .number {
+    color: colors.$alt-neutral-55;
   }
 }
 
@@ -49,7 +56,7 @@ app-explore-multiple-panel {
   .vic-axis-x-quantitative,
   .vic-axis-y-quantitative {
     .tick text {
-      font-size: 10px;
+      @include type.axis;
       fill: colors.$alt-neutral-55;
     }
 
@@ -72,8 +79,13 @@ app-explore-multiple-panel {
 
 // Hover dot: a white outline keeps it legible where the line is busy
 .panel-chart .vic-lines-marker {
-  stroke: white;
-  stroke-width: 1.5px;
+  stroke: tokens.$background;
+  stroke-width: tokens.$stroke-data;
+
+  // Shown without hover, and too small to lose its edge to an outline
+  &.is-lone {
+    stroke: none;
+  }
 }
 
 .panel-rule {
@@ -87,32 +99,46 @@ app-explore-multiple-panel {
   pointer-events: none;
 }
 
+.explore-panel-tooltip.cdk-overlay-pane {
+  // Isn't squeezed as it nears the window's edge
+  flex-shrink: 0;
+  width: max-content;
+  max-width: none;
+}
+
 .explore-panel-tooltip-content {
+  @include tooltip.box;
+  // The overlay's left edge is at the point. Center it there, unless that would
+  // take it outside the window.
+  transform: translateX(
+    clamp(
+      #{tokens.$window-margin} - var(--tooltip-x),
+      -50%,
+      100vw - #{tokens.$window-margin} - 100% - var(--tooltip-x)
+    )
+  );
   display: flex;
   flex-direction: column;
-  gap: grid(1);
-  padding: grid(1.5) grid(2);
-  background: rgba(white, 0.95);
-  border: 1px solid colors.$alt-neutral-85;
-  border-radius: grid(1);
+  gap: grid(0.5);
 
   .tooltip-year {
-    @include label-2xs;
+    @include type.caption;
     color: colors.$alt-neutral-55;
   }
 
-  .tooltip-percent {
-    @include label-xs(numeric);
-  }
-
+  .tooltip-percent,
   .tooltip-count {
-    @include label-2xs;
-    color: colors.$alt-neutral-55;
+    @include tooltip.heading;
     white-space: nowrap;
   }
 
-  .tooltip-number {
-    @include label-2xs(numeric);
-    color: colors.$text;
+  // Under a percent, the count is the detail behind it
+  .tooltip-percent + .tooltip-count {
+    @include type.caption;
+    color: colors.$alt-neutral-55;
+
+    .tooltip-number {
+      color: colors.$text;
+    }
   }
 }

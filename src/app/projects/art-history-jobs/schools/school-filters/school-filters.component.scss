@@ -1,7 +1,9 @@
+@use '../../styles/tokens';
 @use 'functions' as *;
 @use 'typography' as *;
 @use 'colors';
 @use '../../styles/controls';
+@use '../../styles/grid' as page;
 
 // Encapsulation is None for this component (the combobox internals need
 // styling), so everything is scoped under .school-filters.
@@ -17,11 +19,17 @@
     @include controls.controls-row-label;
   }
 
+  .filter-row:not(:first-child) .row-label {
+    @include page.below(tokens.$wide) {
+      padding-top: tokens.$space-sm;
+    }
+  }
+
   .search {
     position: relative;
-    width: fit-content;
+    width: calc((100% - #{tokens.$gutter * 2}) / 3);
 
-    @media screen and (max-width: 640px) {
+    @include page.below(tokens.$narrow) {
       width: 100%;
     }
   }
@@ -59,9 +67,7 @@
   }
 
   .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: grid(4) grid(6);
+    @include controls.filters-row;
   }
 
   .filter-combobox {

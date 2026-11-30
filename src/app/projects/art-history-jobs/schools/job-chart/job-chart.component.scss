@@ -1,92 +1,102 @@
+@use '../../styles/tokens';
 @use 'vars' as *;
 @use 'placeholders' as *;
 @use 'functions' as *;
 @use 'typography' as *;
 @use 'colors';
 @use '../../styles/controls';
+@use '../../styles/tooltip' as tooltip;
+@use '../../styles/type';
 
 .job-rect {
   width: 100%;
   height: 100%;
   display: flex;
-  border: 1px solid white;
+  border: tokens.$hairline solid tokens.$background;
 }
 
 .field-rect {
   flex-grow: 1;
   flex-shrink: 0;
   // Neutral unless this field is highlighted (filtered to, or hovered in the
-  // legend), in which case --color is the field's color
-  background: var(--color, #{colors.$alt-neutral-75});
-  transition: background-color 150ms ease;
+  // legend) or the square is hovered, in which case --color is the field's
+  // color. The grey recedes while anything is highlighted so pale field colors
+  // still stand out.
+  background: var(--color, #{colors.$neutral-70});
+  transition: background-color tokens.$transition;
+
+  // Color right away, then fade back, so sweeping along a row doesn't lag
+  .job-rect.is-hovered & {
+    transition: none;
+  }
+
+  .job-rect.is-highlighting & {
+    background: var(--color, #{colors.$neutral-80});
+  }
 }
 
 .job-tooltip-container {
-  $tt-outline-color: colors.$alt-neutral-85;
-  $tt-background-color: rgba(white, 0.95);
+  $tt-outline-color: tooltip.$border-color;
+  $tt-background-color: tooltip.$background;
   // Rendered in an overlay outside the project, so it doesn't inherit the
   // project's label font
   @include labels-sans;
-  max-width: 280px;
+  width: 100%; // see .job-tooltip-pane in project-theme.scss
+  // Set by keepTooltipInWindow()
+  transform: translateX(var(--tooltip-shift, #{grid(0)}));
 
   .tooltip {
-    background: $tt-background-color;
-    border: 1px solid $tt-outline-color;
-    border-radius: grid(1);
-    padding: grid(2) grid(2.5);
+    @include tooltip.box;
 
-    .year {
-      @include label-2xs;
-      color: colors.$alt-neutral-55;
-      padding-bottom: grid(1.5);
+    // A grey square doesn't show its field, so the field leads
+    .fields {
+      padding-bottom: tokens.$space-xs;
+      border-bottom: tokens.$rule-light;
     }
 
-    // Field names in the text color, keyed by a square like the job squares
     .field {
-      @include label-xs;
+      @include tooltip.heading;
       display: flex;
-      align-items: baseline;
+      align-items: flex-start;
       gap: grid(1.5);
-      line-height: 1.25;
-      padding-bottom: grid(1);
 
-      &.last {
-        padding-bottom: grid(2);
-        margin-bottom: grid(1);
-        border-bottom: 1px solid colors.$alt-neutral-88;
+      &:not(:last-child) {
+        padding-bottom: grid(1);
       }
     }
 
     .field-swatch {
       flex-shrink: 0;
-      width: grid(2.5);
-      height: grid(2.5);
+      width: tokens.$swatch-size;
+      height: tokens.$swatch-size;
+      // Center on the first line of the name
+      margin-top: calc((1lh - #{tokens.$swatch-size}) / 2);
       background: var(--color);
-      // Sit on the first line's text rather than its baseline
-      position: relative;
-      top: 1px;
     }
 
     .characteristic {
-      padding-top: grid(1);
+      padding-top: tokens.$space-xs;
     }
 
-    // Same style as the labels above the filter dropdowns
+    // Same style as the labels above the filter dropdowns, tight to its value
     .characteristic .label {
       @include controls.control-field-label;
-      padding-bottom: grid(0.5);
+      padding-bottom: 0;
     }
 
     .characteristic .value {
-      @include body-2xs;
-      line-height: 1.3;
+      @include type.caption;
     }
   }
 
   .svg-triangle {
-    $x-offset: calc(50% - (var(--width) / 2));
+    // Centered on the square, wherever the tooltip has shifted to
+    $x-offset: calc(
+      50% - (var(--width) / 2) - var(--tooltip-shift, #{grid(0)})
+    );
     display: block;
-    transform: translate(#{$x-offset}, -2px);
+    overflow: visible;
+    transform: translate(#{$x-offset}, #{-2 * tokens.$nudge});
     fill: $tt-background-color;
 
     .triangle-path {

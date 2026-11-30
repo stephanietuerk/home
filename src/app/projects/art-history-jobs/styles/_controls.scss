@@ -1,54 +1,54 @@
 // Shared styles for the Art History Jobs control panels (Explore by Job
 // Characteristics and Explore by Institution), so both read as one system.
 
+@use 'tokens';
 @use 'functions' as *;
-@use 'typography' as *;
 @use 'colors';
+@use 'grid' as page;
+@use 'type';
 
-// Two-column layout: small caps labels on the left, controls on the right.
+// Labels in the page's first column, controls from the second.
 // Children with `display: contents` rows share the columns.
 @mixin controls-grid {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  column-gap: grid(6);
-  row-gap: grid(4);
+  @include page.label-grid(tokens.$space-md);
   align-items: baseline;
-
-  @media screen and (max-width: 640px) {
-    grid-template-columns: 1fr;
-    row-gap: grid(1);
-  }
 }
 
 @mixin controls-row-label {
-  @include label-2xs-caps;
-
-  @media screen and (max-width: 640px) {
-    padding-top: grid(3);
-  }
+  @include type.label;
 }
 
-// The small grey label above a dropdown or input (and in tooltips). Regular
-// weight so it stays secondary to the value it labels.
+// The small grey label above a dropdown or input (and in tooltips)
 @mixin control-field-label {
-  @include label-2xs;
-  @include font-sans-regular;
+  @include type.caption;
   display: block;
   padding-bottom: grid(1);
   color: colors.$alt-neutral-55;
+}
+
+// The row of dropdowns: one per page column from column 2
+@mixin filters-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: tokens.$space-sm tokens.$gutter;
+
+  @include page.below(tokens.$narrow) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 // A dropdown built on the shared combobox, themed through its custom
 // properties (see shared/components/combobox/styles/styles.scss). Expects a
 // chevron-right `app-svg-icon.expand-icon` in the textbox's boxIcon slot.
 @mixin filter-combobox {
-  --combobox-max-width: 300px;
+  --combobox-max-width: none;
   --combobox-border-color: #{colors.$alt-neutral-75};
   --combobox-border-color-hover: #{colors.$text};
-  --combobox-border-radius: #{grid(1)};
-  --textbox-padding: #{grid(1)} #{grid(1)} #{grid(1)} #{grid(2)};
-  --textbox-border-bottom-open: 1px solid #{colors.$alt-neutral-88};
-  --textbox-label-max-width: 250px;
+  --combobox-border-radius: 0;
+  --textbox-padding: #{tokens.$control-padding-y} #{grid(1)}
+    #{tokens.$control-padding-y} #{tokens.$control-padding-x};
+  --textbox-border-bottom-open: #{tokens.$rule-light};
+  --textbox-label-max-width: calc(100% - #{grid(7)});
   --listbox-padding-top: #{grid(1)};
   --listbox-padding-right: 0;
   --listbox-padding-bottom: #{grid(1)};
@@ -58,23 +58,25 @@
   --listbox-option-selected-background: #{colors.$neutral-95};
   --listbox-option-current-background: #{colors.$neutral-95};
   --listbox-option-current-color: #{colors.$text};
-  --listbox-scrollbar-width: 8px;
+  --listbox-scrollbar-width: #{grid(2)};
 
-  @include body-2xs;
+  @include type.small;
   display: block;
-  width: 260px;
-  line-height: 1.3;
+  min-width: 0;
 
-  @media screen and (max-width: 640px) {
-    width: 100%;
+  @include page.touch {
+    --textbox-padding: #{tokens.$touch-padding-y} #{grid(1)}
+      #{tokens.$touch-padding-y} #{tokens.$control-padding-x};
   }
 
   .expand-icon {
     display: block;
+    height: tokens.$line-small;
+    line-height: tokens.$line-small;
     rotate: 90deg;
     transform: scale(0.8);
     color: colors.$alt-neutral-55;
-    transition: rotate 150ms ease-in-out;
+    transition: rotate tokens.$transition;
   }
 
   // The textbox marks its icon wrapper .open while the list is showing
@@ -85,15 +87,14 @@
 
 // A text input sized and outlined to sit beside filter comboboxes
 @mixin control-text-input {
-  @include body-2xs;
-  width: 260px;
-  padding: grid(1) grid(2);
-  line-height: 1.3;
-  border: 1px solid colors.$alt-neutral-75;
-  border-radius: grid(1);
-  background: white;
+  @include type.small;
+  width: 100%;
+  padding: tokens.$control-padding-y tokens.$control-padding-x;
+  border: tokens.$control-border;
+  border-radius: 0;
+  background: tokens.$background;
   color: colors.$text;
-  transition: border-color 150ms ease-in-out;
+  transition: border-color tokens.$transition;
 
   &::placeholder {
     color: colors.$alt-neutral-55;
@@ -105,11 +106,14 @@
   }
 
   &:focus-visible {
-    outline: 2px solid colors.$highlight-default;
-    outline-offset: 1px;
+    outline: tokens.$focus-outline;
+    outline-offset: tokens.$focus-offset;
   }
 
-  @media screen and (max-width: 640px) {
-    width: 100%;
+  @include page.touch {
+    // iOS zooms in on inputs with smaller text
+    font-size: tokens.$size-body;
+    padding-top: tokens.$touch-padding-y;
+    padding-bottom: tokens.$touch-padding-y;
   }
 }

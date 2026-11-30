@@ -1,0 +1,22 @@
+// One tooltip style for all three charts. Tooltips render in an overlay
+// outside the project, so they can't inherit from it.
+
+@use 'tokens';
+@use 'colors';
+@use 'type';
+
+$background: tokens.$background;
+$border-color: colors.$alt-neutral-75;
+
+@mixin box($fill: $background) {
+  @include type.tabular-numbers;
+  padding: tokens.$space-xs;
+  background: $fill;
+  border: tokens.$hairline solid $border-color;
+  color: colors.$text;
+}
+
+// The tooltip's first line: what the chart itself can't tell you
+@mixin heading {
+  @include type.label;
+}

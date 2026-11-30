@@ -1,6 +1,8 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { CommonModule } from '@angular/common';
 import {
   Component,
+  ElementRef,
   HostBinding,
   OnInit,
   ViewEncapsulation,
@@ -43,6 +45,7 @@ import {
   VicHtmlTooltipModule,
 } from '../../../../shared/components/viz/tooltips';
 import { VicXyFillModule } from '../../../../shared/components/viz/xy-fill';
+import { narrowViewport } from '../../art-history-jobs.constants';
 import { JobDatum, JobTableDatum } from '../../art-history-data.model';
 import { ArtHistoryFieldsService } from '../../art-history-fields.service';
 import { artHistoryFormatSpecifications } from '../../art-history-jobs.constants';
@@ -83,8 +86,8 @@ interface ViewModel {
 export class SummaryChartComponent implements OnInit {
   vm$: Observable<ViewModel>;
   width = 700;
-  height = 680;
-  margin: ElementSpacing = { top: 8, right: 0, bottom: 36, left: 24 };
+  height = { wide: 680, narrow: 360 };
+  margin: ElementSpacing = { top: 8, right: 0, bottom: 36, left: 32 };
   tooltipConfig: BehaviorSubject<HtmlTooltipConfig> =
     new BehaviorSubject<HtmlTooltipConfig>(null);
   tooltipConfig$ = this.tooltipConfig
@@ -96,6 +99,8 @@ export class SummaryChartComponent implements OnInit {
   hoverAndMoveActions: HoverMoveAction<
     StackedAreaHoverMoveDirective<JobDatum, string>
   >[] = [new StackedAreaHoverMoveEmitTooltipData()];
+  /** The hovered year's position in the window, for the tooltip's styles */
+  tooltipX: string;
   chartBackgroundColor = grayLightest;
   inProgressPatternId = 'summary-chart-in-progress-hatch';
   inProgressColor = `url(#${this.inProgressPatternId})`;
@@ -113,7 +118,9 @@ export class SummaryChartComponent implements OnInit {
     private xAxisQuantitative: VicXQuantitativeAxisConfigBuilder<Date>,
     private yAxisQuantitative: VicYQuantitativeAxisConfigBuilder<number>,
     private tooltip: VicHtmlTooltipConfigBuilder,
-    private fieldsService: ArtHistoryFieldsService
+    private fieldsService: ArtHistoryFieldsService,
+    private host: ElementRef<HTMLElement>,
+    private breakpoints: BreakpointObserver
   ) {}
 
   ngOnInit(): void {
@@ -125,11 +132,17 @@ export class SummaryChartComponent implements OnInit {
       this.summaryService.jobsData$,
       this.summaryService.sortedTableData$,
       this.summaryService.displayedField$,
+      this.breakpoints.observe(narrowViewport).pipe(map((x) => x.matches)),
     ]).pipe(
-      map(([data, sortedTableData, displayedField]) => {
+      map(([data, sortedTableData, displayedField, isNarrow]) => {
         const chartData = this.getChartData(data);
         const chartSort = this.getChartSort(sortedTableData);
-        return this.getViewModel(chartData, chartSort, displayedField);
+        return this.getViewModel(
+          chartData,
+          chartSort,
+          displayedField,
+          isNarrow
+        );
       })
     );
   }
@@ -209,7 +222,8 @@ export class SummaryChartComponent implements OnInit {
   getViewModel(
     data: JobDatum[],
     chartSort: ChartSort,
-    displayedField: string | null
+    displayedField: string | null,
+    isNarrow: boolean
   ): ViewModel {
     const visibleFields = displayedField
       ? [displayedField]
@@ -218,7 +232,7 @@ export class SummaryChartComponent implements OnInit {
     const chartConfig = this.chart
       .margin(this.margin)
       .width(this.width)
-      .height(this.height)
+      .height(isNarrow ? this.height.narrow : this.height.wide)
       .resize({ width: true, height: false })
       .getConfig();
 
@@ -281,6 +295,10 @@ export class SummaryChartComponent implements OnInit {
   }
 
   updateTooltipData(data: StackedAreaEventOutput<JobDatum, string>): void {
+    if (data) {
+      const { left } = this.host.nativeElement.getBoundingClientRect();
+      this.tooltipX = `${left + data.positionX}px`;
+    }
     this.tooltipData.next(data);
   }
 

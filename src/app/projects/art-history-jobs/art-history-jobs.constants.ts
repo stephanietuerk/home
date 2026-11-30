@@ -38,3 +38,6 @@ export const artHistoryFormatSpecifications: ArtHistoryFormatSpecifications = {
 
 export const currentDataYears = [2011, 2026];
 export const lastScrapeDate = 'November 27, 2026';
+
+/** Matches $narrow in styles/_tokens.scss */
+export const narrowViewport = '(max-width: 576px)';
