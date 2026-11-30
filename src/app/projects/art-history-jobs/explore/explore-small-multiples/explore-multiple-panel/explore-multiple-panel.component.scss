@@ -94,12 +94,23 @@ app-explore-multiple-panel {
   gap: grid(0.5);
 
   .tooltip-year {
-    @include tooltip.heading;
+    @include type.caption;
+    color: colors.$alt-neutral-55;
   }
 
   .tooltip-percent,
   .tooltip-count {
-    @include type.caption;
+    @include tooltip.heading;
     white-space: nowrap;
+  }
+
+  // Under a percent, the count is the detail behind it
+  .tooltip-percent + .tooltip-count {
+    @include type.caption;
+    color: colors.$alt-neutral-55;
+
+    .tooltip-number {
+      color: colors.$text;
+    }
   }
 }

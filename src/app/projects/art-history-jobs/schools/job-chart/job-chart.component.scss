@@ -19,10 +19,16 @@
   flex-grow: 1;
   flex-shrink: 0;
   // Neutral unless this field is highlighted (filtered to, or hovered in the
-  // legend), in which case --color is the field's color. The grey recedes
-  // while anything is highlighted so pale field colors still stand out.
+  // legend) or the square is hovered, in which case --color is the field's
+  // color. The grey recedes while anything is highlighted so pale field colors
+  // still stand out.
   background: var(--color, #{colors.$neutral-70});
   transition: background-color tokens.$transition;
+
+  // Color right away, then fade back, so sweeping along a row doesn't lag
+  .job-rect.is-hovered & {
+    transition: none;
+  }
 
   .job-rect.is-highlighting & {
     background: var(--color, #{colors.$neutral-80});
@@ -35,7 +41,9 @@
   // Rendered in an overlay outside the project, so it doesn't inherit the
   // project's label font
   @include labels-sans;
-  max-width: tokens.$tooltip-max-width;
+  width: 100%; // see .job-tooltip-pane in project-theme.scss
+  // Set by keepTooltipInWindow()
+  transform: translateX(var(--tooltip-shift, #{grid(0)}));
 
   .tooltip {
     @include tooltip.box;
@@ -82,8 +90,12 @@
   }
 
   .svg-triangle {
-    $x-offset: calc(50% - (var(--width) / 2));
+    // Centered on the square, wherever the tooltip has shifted to
+    $x-offset: calc(
+      50% - (var(--width) / 2) - var(--tooltip-shift, #{grid(0)})
+    );
     display: block;
+    overflow: visible;
     transform: translate(#{$x-offset}, #{-2 * tokens.$nudge});
     fill: $tt-background-color;
 

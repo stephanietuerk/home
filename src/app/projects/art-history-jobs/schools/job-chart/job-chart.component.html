@@ -1,5 +1,6 @@
 <div
   class="job-rect"
+  [class.is-hovered]="showTooltip"
   [class.is-highlighting]="schools.highlightedFields().length > 0"
   (pointerenter)="showTooltip = true"
   (pointerleave)="showTooltip = false"
@@ -10,7 +11,7 @@
     <div
       class="field-rect"
       [style.--color]="
-        schools.highlightedFields().includes(field)
+        showTooltip || schools.highlightedFields().includes(field)
           ? (field | appColorForField)
           : null
       "
@@ -20,17 +21,19 @@
 </div>
 <ng-template
   cdkConnectedOverlay
+  cdkConnectedOverlayPanelClass="job-tooltip-pane"
   [cdkConnectedOverlayOrigin]="origin"
   [cdkConnectedOverlayOpen]="showTooltip"
   [cdkConnectedOverlayPositions]="[
     {
       originX: 'center',
-      originY: 'bottom',
+      originY: 'top',
       overlayX: 'center',
       overlayY: 'bottom',
-      offsetY: -14,
+      offsetY: 2,
     },
   ]"
+  (positionChange)="keepTooltipInWindow()"
   (detach)="showTooltip = false"
   ><div class="job-tooltip-container"
     ><div class="tooltip">
