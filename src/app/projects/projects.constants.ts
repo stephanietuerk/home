@@ -62,10 +62,10 @@ export const PROJECTS: Project[] = [
     id: artHistoryJobsId,
     title: 'Art History Jobs, 2011—2026',
     type: ProjectType.dataViz,
-    year: '2020—2023',
+    year: '2020—2026',
     description: [
       'This is a set of interactive visualizations that helps people understand changes in the art history academic job market from 2011-2026. I created the dataset myself by scraping the Academic Jobs Wiki site, which has traditionally been the most centralized clearinghouse for job postings in the field. The dataset encompasses 16 years of job postings and over 1,800 jobs.',
-      'I first worked with this data in 2020, and built the visualizations in an Observable notebook at that time. Wanting to provide more ways to look at the data and a better user experience, I revamped the project in 2023 and significantly expanded the interface, creating a standalone project hosted on this site, using a standard frontend stack.',
+      'I first worked with this data in 2020, and built the visualizations in an Observable notebook at that time. Wanting to provide more ways to look at the data and a better user experience, I revamped the project in 2023 and significantly expanded the interface, creating a standalone project hosted on this site.',
     ],
     images: [
       {
@@ -81,12 +81,8 @@ export const PROJECTS: Project[] = [
     ],
     links: [
       {
-        name: 'interactive project (2023)',
+        name: 'interactive project',
         routerLink: `${projectsPath}/${artHistoryJobsId}`,
-      },
-      {
-        name: 'notebook (2020)',
-        url: 'observablehq.com/@stephanietuerk/art-history-jobs-2011-2020',
       },
     ],
     theme: Theme.designDev,
