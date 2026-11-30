@@ -7,16 +7,11 @@ export class GeographiesHoverEmitTooltipData<
   Datum,
   TProperties,
   TGeometry extends Geometry = MultiPolygon | Polygon,
-  TComponent extends GeographiesComponent<
-    Datum,
-    TProperties,
-    TGeometry
-  > = GeographiesComponent<Datum, TProperties, TGeometry>,
-> implements
-    EventAction<
-      GeographiesHoverDirective<Datum, TProperties, TGeometry, TComponent>
-    >
-{
+  TComponent extends GeographiesComponent<Datum, TProperties, TGeometry> =
+    GeographiesComponent<Datum, TProperties, TGeometry>,
+> implements EventAction<
+  GeographiesHoverDirective<Datum, TProperties, TGeometry, TComponent>
+> {
   onStart(
     directive: GeographiesHoverDirective<
       Datum,

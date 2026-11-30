@@ -11,6 +11,7 @@ export interface SummaryFormat {
   table: {
     avg: string;
     current: string;
+    change: string;
   };
 }
 

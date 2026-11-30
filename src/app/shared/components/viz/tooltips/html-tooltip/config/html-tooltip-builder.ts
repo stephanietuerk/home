@@ -25,8 +25,7 @@ export class VicHtmlTooltipConfigBuilder {
   private _origin: ElementRef<Element>;
   private _hasBackdrop: boolean;
   private _position:
-    | HtmlTooltipCdkManagedPosition
-    | HtmlTooltipOffsetFromOriginPosition;
+    HtmlTooltipCdkManagedPosition | HtmlTooltipOffsetFromOriginPosition;
   private _show: boolean;
 
   constructor() {

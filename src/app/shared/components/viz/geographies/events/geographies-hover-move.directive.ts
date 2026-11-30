@@ -18,11 +18,8 @@ export class GeographiesHoverMoveDirective<
   Datum,
   TProperties,
   TGeometry extends Geometry,
-  TComponent extends GeographiesComponent<
-    Datum,
-    TProperties,
-    TGeometry
-  > = GeographiesComponent<Datum, TProperties, TGeometry>,
+  TComponent extends GeographiesComponent<Datum, TProperties, TGeometry> =
+    GeographiesComponent<Datum, TProperties, TGeometry>,
 > extends HoverMoveDirective {
   @Input('vicGeographiesHoverMoveActions')
   actions: HoverMoveAction<

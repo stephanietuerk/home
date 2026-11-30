@@ -1,7 +1,14 @@
 import { Injectable } from '@angular/core';
-import { max } from 'd3';
+import { max, min } from 'd3';
 import { cloneDeep } from 'lodash-es';
-import { BehaviorSubject, combineLatest, filter, map, Observable } from 'rxjs';
+import {
+  BehaviorSubject,
+  combineLatest,
+  distinctUntilChanged,
+  filter,
+  map,
+  Observable,
+} from 'rxjs';
 import { Sort } from '../../../core/enums/sort.enum';
 import { SortUtils } from '../../../core/utilities/sort.utils';
 import { TableHeader } from '../../../shared/components/table/table.model';
@@ -10,6 +17,13 @@ import { ArtHistoryDataService } from '../art-history-data.service';
 import { artHistoryFields } from '../art-history-fields.constants';
 import { ActiveTableSort } from './summary-table/summary-table.component';
 import { tableHeaders } from './summary-table/summary-table.constants';
+
+export interface SummaryYearInfo {
+  firstYear: number;
+  /** The most recent complete year; the year after it is still in progress. */
+  lastCompleteYear: number;
+  inProgressYear: number;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +34,20 @@ export class ArtHistorySummaryService {
   private activeSort = new BehaviorSubject<ActiveTableSort>(null);
   activeSort$ = this.activeSort.asObservable();
   private orderedFields = new BehaviorSubject<string[]>(null);
+  private hoveredField = new BehaviorSubject<string | null>(null);
+  // null means "use the last complete year"
+  private comparisonYear = new BehaviorSubject<number | null>(null);
+  yearInfo$: Observable<SummaryYearInfo>;
+  selectedComparisonYear$: Observable<number>;
+  hoveredField$ = this.hoveredField.asObservable().pipe(distinctUntilChanged());
+  // A field the user clicked to keep the chart on, until they clear it.
+  private pinnedField = new BehaviorSubject<string | null>(null);
+  pinnedField$ = this.pinnedField.asObservable().pipe(distinctUntilChanged());
+  /** The field the chart shows on its own: a hovered row previews over a pinned one. */
+  displayedField$ = combineLatest([this.hoveredField$, this.pinnedField$]).pipe(
+    map(([hovered, pinned]) => hovered ?? pinned),
+    distinctUntilChanged()
+  );
   orderedFields$ = this.orderedFields.asObservable();
   tableHeaders: TableHeader[] = tableHeaders;
 
@@ -30,7 +58,28 @@ export class ArtHistorySummaryService {
       this.jobsData$ = this.dataService.data$.pipe(
         filter((data): data is JobDatum[] => !!data)
       );
+      this.yearInfo$ = this.jobsData$.pipe(
+        map((data) => this.getYearInfo(data))
+      );
+      this.selectedComparisonYear$ = combineLatest([
+        this.yearInfo$,
+        this.comparisonYear,
+      ]).pipe(
+        map(([yearInfo, year]) => year ?? yearInfo.lastCompleteYear),
+        distinctUntilChanged()
+      );
     }
+  }
+
+  getYearInfo(data: JobDatum[]): SummaryYearInfo {
+    const years = data.map((x) => x.year.getUTCFullYear());
+    // The most recent year in the data is the job cycle still in progress.
+    const inProgressYear = max(years);
+    return {
+      firstYear: min(years),
+      lastCompleteYear: inProgressYear - 1,
+      inProgressYear,
+    };
   }
 
   initSort(): void {
@@ -47,31 +96,39 @@ export class ArtHistorySummaryService {
     this.sortedTableData$ = combineLatest([
       this.jobsData$,
       this.activeSort$,
+      this.selectedComparisonYear$,
     ]).pipe(
-      map(([data, activeSort]) => {
-        const tableData = this.getTableData(data);
+      map(([data, activeSort, comparisonYear]) => {
+        const tableData = this.getTableData(data, comparisonYear);
         return this.getSortedTableData(tableData, activeSort);
       })
     );
   }
 
-  getTableData(data: JobDatum[]): JobTableDatum[] {
-    const currentYear = max(data.map((x) => x.year.getUTCFullYear()));
+  getTableData(data: JobDatum[], comparisonYear: number): JobTableDatum[] {
+    // Only complete years count toward the average. The year column shows the
+    // selected comparison year, which may be the year still in progress.
+    const { lastCompleteYear } = this.getYearInfo(data);
     const filteredData = data.filter(
       (x) => x.tenure === 'All' && x.rank[0] === 'All'
     );
     const fields = cloneDeep(artHistoryFields).map((x) => x.name.full);
     const tableData = fields.map((field) => {
       const fieldData = filteredData.filter((x) => x.field === field);
+      const fullYearsData = fieldData.filter(
+        (x) => x.year.getUTCFullYear() <= lastCompleteYear
+      );
       const avg =
-        fieldData.reduce((acc, cur) => acc + cur.count, 0) / fieldData.length;
-      const currentValue = fieldData.find(
-        (x) => x.year.getUTCFullYear() === currentYear
+        fullYearsData.reduce((acc, cur) => acc + cur.count, 0) /
+        fullYearsData.length;
+      const comparisonValue = fieldData.find(
+        (x) => x.year.getUTCFullYear() === comparisonYear
       ).count;
       return {
         field,
         avg,
-        current: currentValue,
+        current: comparisonValue,
+        change: avg ? (comparisonValue - avg) / avg : null,
       };
     });
     return tableData;
@@ -104,6 +161,22 @@ export class ArtHistorySummaryService {
 
   setActiveSort(activeSort: ActiveTableSort): void {
     this.activeSort.next(activeSort);
+  }
+
+  setComparisonYear(year: number): void {
+    this.comparisonYear.next(year);
+  }
+
+  togglePinnedField(field: string): void {
+    this.pinnedField.next(this.pinnedField.value === field ? null : field);
+  }
+
+  clearPinnedField(): void {
+    this.pinnedField.next(null);
+  }
+
+  setHoveredField(field: string | null): void {
+    this.hoveredField.next(field);
   }
 
   setOrderedFields(orderedFields: string[]): void {

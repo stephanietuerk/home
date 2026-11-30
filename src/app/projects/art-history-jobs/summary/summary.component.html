@@ -1,16 +1,100 @@
 <p class="description">
   Hover over the chart to see counts of jobs by fields for individual years.
+  Hover over a field in the table to see it on its own in the chart; click to
+  keep it there.
+</p>
+<p class="description">
   Fractions of jobs within a year reflect assignment of some jobs to more than
   one field.
 </p>
 @if (summaryService.sortedTableData$ | async; as tableData) {
-  <div class="charts-container">
-    <app-summary-chart class="chart-component"></app-summary-chart>
-    <app-summary-table
-      class="table-component"
-      [headers]="tableHeaders"
-      [rows]="tableData"
-      (activeSort)="handleTableSort($event)"
-    ></app-summary-table>
+  <div class="summary-layout">
+    @if (summaryService.yearInfo$ | async; as yearInfo) {
+      <div class="summary-controls">
+        <div class="data-note">
+          <p class="data-note-line">
+            Last complete year:
+            <span class="data-note-emphasis">{{ yearInfo.lastCompleteYear }}</span>
+          </p>
+          <p class="data-note-line">
+            <svg
+              class="in-progress-swatch"
+              width="14"
+              height="14"
+              viewBox="0 0 14 14"
+              aria-hidden="true"
+            >
+              <defs>
+                <pattern
+                  id="summary-note-in-progress-hatch"
+                  patternUnits="userSpaceOnUse"
+                  width="6"
+                  height="6"
+                  patternTransform="rotate(45)"
+                >
+                  <line
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="6"
+                    stroke="white"
+                    stroke-width="2"
+                    stroke-opacity="0.75"
+                  ></line>
+                </pattern>
+              </defs>
+              <rect class="in-progress-swatch-base" width="14" height="14"></rect>
+              <rect
+                width="14"
+                height="14"
+                fill="url(#summary-note-in-progress-hatch)"
+              ></rect>
+            </svg>
+            Data for {{ yearInfo.inProgressYear }} are not yet complete
+          </p>
+          <!-- Always rendered (hidden when nothing is frozen) so the chart
+               and table don't shift when a field is frozen -->
+          @let pinnedField = summaryService.pinnedField$ | async;
+          <p class="data-note-line pinned-note" [class.is-hidden]="!pinnedField">
+            Showing only
+            <span class="pinned-note-field">{{ pinnedField }}</span>
+            <button
+              type="button"
+              class="show-all-button"
+              (click)="summaryService.clearPinnedField()"
+            >
+              Show all fields
+            </button>
+          </p>
+        </div>
+        @if (summaryService.selectedComparisonYear$ | async; as comparisonYear) {
+          <div class="comparison-year">
+            <span class="comparison-year-label" id="comparison-year-label"
+              >Compare year</span
+            >
+            <app-comparison-year-slider
+              class="comparison-year-slider"
+              aria-labelledby="comparison-year-label"
+              [min]="yearInfo.firstYear"
+              [max]="yearInfo.inProgressYear"
+              [value]="comparisonYear"
+              (yearChange)="summaryService.setComparisonYear($event)"
+            ></app-comparison-year-slider>
+          </div>
+        }
+      </div>
+    }
+    <div class="charts-container">
+      <app-summary-chart class="chart-component"></app-summary-chart>
+      <app-summary-table
+        class="table-component"
+        [headers]="tableHeaders$ | async"
+        [rows]="tableData"
+        (activeSort)="handleTableSort($event)"
+        (hoveredRow)="summaryService.setHoveredField($event)"
+        [pinnedField]="summaryService.pinnedField$ | async"
+        (rowClick)="summaryService.togglePinnedField($event)"
+      ></app-summary-table>
+    </div>
   </div>
 }

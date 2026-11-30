@@ -20,9 +20,7 @@ export class TickWrap {
    *  tick labels will wrap at the returned value, in px.
    */
   width:
-    | 'bandwidth'
-    | number
-    | ((chartWidth: number, numOfTicks: number) => number);
+    'bandwidth' | number | ((chartWidth: number, numOfTicks: number) => number);
 
   constructor(options: TickWrapOptions) {
     safeAssign(this, options);

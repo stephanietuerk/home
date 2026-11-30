@@ -5,9 +5,9 @@ import { StackedBarsHoverMoveDirective } from '../stacked-bars-hover-move.direct
 export class StackedBarsHoverMoveEmitTooltipData<
   Datum,
   TOrdinalValue extends DataValue,
-> implements
-    HoverMoveAction<StackedBarsHoverMoveDirective<Datum, TOrdinalValue>>
-{
+> implements HoverMoveAction<
+  StackedBarsHoverMoveDirective<Datum, TOrdinalValue>
+> {
   onStart(
     directive: StackedBarsHoverMoveDirective<Datum, TOrdinalValue>
   ): void {

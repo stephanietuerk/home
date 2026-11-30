@@ -24,22 +24,46 @@
       }
     </tr>
   </thead>
-  <tbody class="body">
+  <tbody class="body" (mouseleave)="hoveredRow.emit(null)">
     @for (row of rows; track $index) {
-      <tr class="data row" [style.--color]="getTextColor(row[headers[0].id])">
+      <tr
+        class="data row"
+        [class.pinned]="row[headers[0].id] === pinnedField"
+        [style.--color]="getTextColor(row[headers[0].id])"
+        (mouseenter)="hoveredRow.emit(row[headers[0].id])"
+        (click)="rowClick.emit(row[headers[0].id])"
+      >
         <th
           scope="row"
           class="data cell row-header"
           [ngClass]="headers[0].align"
-          >{{ row[headers[0].id] }}</th
         >
+          <!-- Keyboard access to the row's click action. Its click bubbles up
+               to the row, so the row handles both mouse and keyboard. -->
+          <button
+            type="button"
+            class="field-label"
+            [attr.aria-pressed]="row[headers[0].id] === pinnedField"
+            (focus)="hoveredRow.emit(row[headers[0].id])"
+            (blur)="hoveredRow.emit(null)"
+          >
+            <span class="color-swatch" aria-hidden="true"></span>
+            <span class="field-name">{{ row[headers[0].id] }}</span>
+          </button>
+        </th>
         @for (header of headers.slice(1); track $index) {
           @if (header.formatter) {
-            <td class="data cell" [ngClass]="header.align">
+            <td
+              class="data cell"
+              [ngClass]="[header.align, header.cellClass?.(row[header.id]) ?? '']"
+            >
               {{ header.formatter(row[header.id]) }}
             </td>
           } @else {
-            <td class="data cell" [ngClass]="header.align">{{
+            <td
+              class="data cell"
+              [ngClass]="[header.align, header.cellClass?.(row[header.id]) ?? '']"
+            >{{
               row[header.id]
             }}</td>
           }

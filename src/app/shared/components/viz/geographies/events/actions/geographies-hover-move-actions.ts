@@ -7,16 +7,11 @@ export class GeographiesHoverMoveEmitTooltipData<
   Datum,
   TProperties,
   TGeometry extends Geometry,
-  TComponent extends GeographiesComponent<
-    Datum,
-    TProperties,
-    TGeometry
-  > = GeographiesComponent<Datum, TProperties, TGeometry>,
-> implements
-    HoverMoveAction<
-      GeographiesHoverMoveDirective<Datum, TProperties, TGeometry, TComponent>
-    >
-{
+  TComponent extends GeographiesComponent<Datum, TProperties, TGeometry> =
+    GeographiesComponent<Datum, TProperties, TGeometry>,
+> implements HoverMoveAction<
+  GeographiesHoverMoveDirective<Datum, TProperties, TGeometry, TComponent>
+> {
   onStart(
     directive: GeographiesHoverMoveDirective<
       Datum,

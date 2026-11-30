@@ -29,11 +29,8 @@ export class GeographiesHoverDirective<
   Datum,
   TProperties,
   TGeometry extends Geometry = MultiPolygon | Polygon,
-  TComponent extends GeographiesComponent<
-    Datum,
-    TProperties,
-    TGeometry
-  > = GeographiesComponent<Datum, TProperties, TGeometry>,
+  TComponent extends GeographiesComponent<Datum, TProperties, TGeometry> =
+    GeographiesComponent<Datum, TProperties, TGeometry>,
 > extends HoverDirective {
   @Input('vicGeographiesHoverActions')
   actions: EventAction<

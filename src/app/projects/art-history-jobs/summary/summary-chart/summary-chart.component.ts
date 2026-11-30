@@ -1,5 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  HostBinding,
+  OnInit,
+  ViewEncapsulation,
+} from '@angular/core';
+import { max, rollup, sum } from 'd3';
 import { isEqual } from 'lodash-es';
 import {
   BehaviorSubject,
@@ -36,7 +42,7 @@ import {
   VicHtmlTooltipConfigBuilder,
   VicHtmlTooltipModule,
 } from '../../../../shared/components/viz/tooltips';
-import { VicXyBackgroundModule } from '../../../../shared/components/viz/xy-background';
+import { VicXyFillModule } from '../../../../shared/components/viz/xy-fill';
 import { JobDatum, JobTableDatum } from '../../art-history-data.model';
 import { ArtHistoryFieldsService } from '../../art-history-fields.service';
 import { artHistoryFormatSpecifications } from '../../art-history-jobs.constants';
@@ -49,6 +55,7 @@ interface ViewModel {
   dataConfig: StackedAreaConfig<JobDatum, string>;
   xAxisConfig: VicXQuantitativeAxisConfig<Date>;
   yAxisConfig: VicYQuantitativeAxisConfig<number>;
+  inProgressRange: [Date, Date];
 }
 
 @Component({
@@ -57,7 +64,7 @@ interface ViewModel {
     CommonModule,
     VicChartModule,
     VicStackedAreaModule,
-    VicXyBackgroundModule,
+    VicXyFillModule,
     VicXyAxisModule,
     VicHtmlTooltipModule,
     GetTotalFromDataPipe,
@@ -90,6 +97,14 @@ export class SummaryChartComponent implements OnInit {
     StackedAreaHoverMoveDirective<JobDatum, string>
   >[] = [new StackedAreaHoverMoveEmitTooltipData()];
   chartBackgroundColor = grayLightest;
+  inProgressPatternId = 'summary-chart-in-progress-hatch';
+  inProgressColor = `url(#${this.inProgressPatternId})`;
+
+  // Lets the parent layout line up the x-axis with the bottom of the table.
+  @HostBinding('style.--chart-margin-bottom')
+  get chartMarginBottom(): string {
+    return `${this.margin.bottom}px`;
+  }
 
   constructor(
     private summaryService: ArtHistorySummaryService,
@@ -109,20 +124,51 @@ export class SummaryChartComponent implements OnInit {
     this.vm$ = combineLatest([
       this.summaryService.jobsData$,
       this.summaryService.sortedTableData$,
+      this.summaryService.displayedField$,
     ]).pipe(
-      map(([data, sortedTableData]) => {
+      map(([data, sortedTableData, displayedField]) => {
         const chartData = this.getChartData(data);
         const chartSort = this.getChartSort(sortedTableData);
-        return this.getViewModel(chartData, chartSort);
+        return this.getViewModel(chartData, chartSort, displayedField);
       })
     );
   }
 
   getChartData(data: JobDatum[]): JobDatum[] {
+    // Includes the 'All' field so it can be shown on its own when its table
+    // row is hovered. The color dimension's domain decides which fields are
+    // drawn.
     const filteredData = data.filter(
-      (x) => x.tenure === 'All' && x.rank[0] === 'All' && x.field !== 'All'
+      (x) => x.tenure === 'All' && x.rank[0] === 'All'
     );
     return filteredData;
+  }
+
+  /**
+   * The x range covering the job cycle still in progress: from the last
+   * complete year to the most recent year in the data.
+   */
+  getInProgressRange(data: JobDatum[]): [Date, Date] {
+    const years = [...new Set(data.map((d) => d.year.getTime()))].sort(
+      (a, b) => a - b
+    );
+    return [
+      new Date(years[years.length - 2]),
+      new Date(years[years.length - 1]),
+    ];
+  }
+
+  /**
+   * The top of the full stack, so the y-axis stays the same when only one
+   * field is shown.
+   */
+  getMaxStackTotal(data: JobDatum[]): number {
+    const totalsByYear = rollup(
+      data.filter((x) => x.field !== 'All'),
+      (values) => sum(values, (d) => d.count),
+      (d) => d.year.getUTCFullYear()
+    );
+    return max(totalsByYear.values());
   }
 
   getChartSort(tableData: JobTableDatum[]): ChartSort {
@@ -160,7 +206,15 @@ export class SummaryChartComponent implements OnInit {
     return rows.map((x) => x.field).filter((x) => x !== 'All');
   }
 
-  getViewModel(data: JobDatum[], chartSort: ChartSort): ViewModel {
+  getViewModel(
+    data: JobDatum[],
+    chartSort: ChartSort,
+    displayedField: string | null
+  ): ViewModel {
+    const visibleFields = displayedField
+      ? [displayedField]
+      : chartSort.categoryOrder;
+
     const chartConfig = this.chart
       .margin(this.margin)
       .width(this.width)
@@ -195,6 +249,7 @@ export class SummaryChartComponent implements OnInit {
       .y((dimension) =>
         dimension
           .valueAccessor((d) => d.count)
+          .domain([0, this.getMaxStackTotal(data)])
           .formatSpecifier(
             artHistoryFormatSpecifications.summary.chart.value.count
           )
@@ -202,10 +257,11 @@ export class SummaryChartComponent implements OnInit {
       .color((dimension) =>
         dimension
           .valueAccessor((d) => d.field)
+          .domain(visibleFields)
           .scale((d) => this.fieldsService.getColorForField(d))
       )
-      .stackOrder(chartSort.function)
-      .categoricalOrder(chartSort.categoryOrder)
+      .stackOrder(displayedField ? null : chartSort.function)
+      .categoricalOrder(visibleFields)
       .getConfig();
 
     return {
@@ -213,6 +269,7 @@ export class SummaryChartComponent implements OnInit {
       dataConfig,
       xAxisConfig,
       yAxisConfig,
+      inProgressRange: this.getInProgressRange(data),
     };
   }
 
@@ -235,9 +292,7 @@ export class SummaryChartComponent implements OnInit {
         if (!data) {
           return null;
         }
-        return position
-          .offsetX(data.positionX - 340 / 2)
-          .offsetY(this.margin.top);
+        return position.offsetX(data.positionX).offsetY(this.margin.top);
       })
       .show(!!data)
       .getConfig();

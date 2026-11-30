@@ -4,8 +4,7 @@ import { StackedBarsHoverDirective } from '../stacked-bars-hover.directive';
 export class StackedBarsHoverEmitTooltipData<
   Datum,
   TOrdinalValue extends DataValue,
-> implements EventAction<StackedBarsHoverDirective<Datum, TOrdinalValue>>
-{
+> implements EventAction<StackedBarsHoverDirective<Datum, TOrdinalValue>> {
   onStart(directive: StackedBarsHoverDirective<Datum, TOrdinalValue>): void {
     const tooltipData = directive.getEventOutput();
     directive.eventOutput.emit(tooltipData);

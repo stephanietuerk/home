@@ -31,6 +31,9 @@ export interface ActiveTableSort {
 })
 export class SummaryTableComponent implements OnChanges {
   @Output() activeSort = new EventEmitter<ActiveTableSort>(null);
+  @Output() hoveredRow = new EventEmitter<string | null>();
+  @Output() rowClick = new EventEmitter<string>();
+  @Input() pinnedField: string | null = null;
   @Input() headers: TableHeader[];
   @Input() rows: any[];
 

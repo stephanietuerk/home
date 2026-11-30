@@ -5,8 +5,7 @@ import { BarsHoverMoveDirective } from '../bars-hover-move.directive';
 export class BarsHoverMoveEmitTooltipData<
   Datum,
   TOrdinalValue extends DataValue,
-> implements HoverMoveAction<BarsHoverMoveDirective<Datum, TOrdinalValue>>
-{
+> implements HoverMoveAction<BarsHoverMoveDirective<Datum, TOrdinalValue>> {
   onStart(directive: BarsHoverMoveDirective<Datum, TOrdinalValue>): void {
     const tooltipData = directive.getEventOutput();
     directive.eventOutput.emit(tooltipData);

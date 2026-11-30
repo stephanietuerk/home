@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Component, HostListener, OnInit } from '@angular/core';
+import { map, Observable } from 'rxjs';
 import {
   TableHeader,
   TableSort,
@@ -9,9 +9,10 @@ import { VicXyAxisModule } from '../../../shared/components/viz/axes';
 import { VicChartModule } from '../../../shared/components/viz/charts/chart.module';
 import { VicStackedAreaModule } from '../../../shared/components/viz/stacked-area/stacked-area.module';
 import { VicHtmlTooltipModule } from '../../../shared/components/viz/tooltips/html-tooltip/html-tooltip.module';
-import { VicXyBackgroundModule } from '../../../shared/components/viz/xy-background/xy-background.module';
+import { VicXyFillModule } from '../../../shared/components/viz/xy-fill/xy-fill.module';
 import { JobTableDatum } from '../art-history-data.model';
 import { ArtHistorySummaryService } from './art-history-summary-sort.service';
+import { ComparisonYearSliderComponent } from './comparison-year-slider/comparison-year-slider.component';
 import { SummaryChartComponent } from './summary-chart/summary-chart.component';
 import { SummaryTableComponent } from './summary-table/summary-table.component';
 import { tableHeaders } from './summary-table/summary-table.constants';
@@ -30,9 +31,10 @@ type SortFunction = (series: any) => number[];
     CommonModule,
     SummaryChartComponent,
     SummaryTableComponent,
+    ComparisonYearSliderComponent,
     VicChartModule,
     VicStackedAreaModule,
-    VicXyBackgroundModule,
+    VicXyFillModule,
     VicXyAxisModule,
     VicHtmlTooltipModule,
   ],
@@ -41,7 +43,7 @@ type SortFunction = (series: any) => number[];
 })
 export class SummaryComponent implements OnInit {
   public tableData$: Observable<JobTableDatum[]>;
-  tableHeaders: TableHeader[] = tableHeaders;
+  tableHeaders$: Observable<TableHeader[]>;
 
   constructor(protected summaryService: ArtHistorySummaryService) {}
 
@@ -49,6 +51,26 @@ export class SummaryComponent implements OnInit {
     this.summaryService.initData();
     this.summaryService.initSort();
     this.summaryService.initTableData();
+    this.setTableHeaders();
+  }
+
+  /**
+   * Labels the year column with the selected comparison year. Keeps each
+   * header's sort object so the table's sort state carries over.
+   */
+  setTableHeaders(): void {
+    this.tableHeaders$ = this.summaryService.selectedComparisonYear$.pipe(
+      map((year) =>
+        tableHeaders.map((header) =>
+          header.id === 'current' ? { ...header, display: `${year}` } : header
+        )
+      )
+    );
+  }
+
+  @HostListener('document:keydown.escape')
+  clearPinnedField(): void {
+    this.summaryService.clearPinnedField();
   }
 
   handleTableSort(activeSort: { id: string; sort: TableSort }): void {

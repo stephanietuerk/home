@@ -31,6 +31,7 @@ export const artHistoryFormatSpecifications: ArtHistoryFormatSpecifications = {
     table: {
       avg: ',.1f',
       current: ',.1f',
+      change: '+.0%',
     },
   },
 };

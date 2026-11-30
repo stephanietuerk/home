@@ -15,7 +15,7 @@ import { MessageService } from 'src/app/shared/components/messages/message.servi
 import { OverlayService } from '../../shared/components/overlay/overlay.service';
 import { SvgIconComponent } from '../../shared/components/svg-icon/svg-icon.component';
 import { ArtHistoryDataService } from './art-history-data.service';
-import { currentDataYears } from './art-history-jobs.constants';
+import { currentDataYears, lastScrapeDate } from './art-history-jobs.constants';
 import { DataAcquisitionComponent } from './data-acquisition/data-acquisition.component';
 import { ExploreDataService } from './explore/explore-data.service';
 import { ExploreComponent } from './explore/explore.component';
@@ -53,6 +53,9 @@ export class ArtHistoryJobsComponent implements OnInit, AfterViewInit {
   @ViewChild('schools', { read: ElementRef }) schools: ElementRef;
   @ViewChild('methods', { read: ElementRef }) methods: ElementRef;
   dataYears = currentDataYears;
+  // The most recent year is the job cycle still in progress
+  lastCompleteYear = currentDataYears[1] - 1;
+  lastScrapeDate = lastScrapeDate;
   currentSectionName = new BehaviorSubject<keyof typeof ArtHistorySection>(
     'intro'
   );

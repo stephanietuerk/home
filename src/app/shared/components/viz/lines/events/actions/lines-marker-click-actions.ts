@@ -6,9 +6,9 @@ import { LinesMarkerClickDirective } from '../lines-marker-click.directive';
 export class LinesMarkerClickEmitTooltipData<
   Datum,
   ExtendedLinesComponent extends LinesComponent<Datum> = LinesComponent<Datum>,
-> implements
-    EventAction<LinesMarkerClickDirective<Datum, ExtendedLinesComponent>>
-{
+> implements EventAction<
+  LinesMarkerClickDirective<Datum, ExtendedLinesComponent>
+> {
   onStart(directive: LinesMarkerClickDirective<Datum, ExtendedLinesComponent>) {
     const tooltipData = directive.getTooltipData();
     directive.preventHoverActions();

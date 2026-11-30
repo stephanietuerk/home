@@ -34,10 +34,8 @@ import { StackedBarsInputEventDirective } from './stacked-bars-input-event.direc
 export class StackedBarsClickDirective<
   Datum,
   TOrdinalValue extends DataValue,
-  TStackedBarsComponent extends StackedBarsComponent<
-    Datum,
-    TOrdinalValue
-  > = StackedBarsComponent<Datum, TOrdinalValue>,
+  TStackedBarsComponent extends StackedBarsComponent<Datum, TOrdinalValue> =
+    StackedBarsComponent<Datum, TOrdinalValue>,
 > extends ClickDirective {
   @Input('vicStackedBarsClickActions')
   actions: EventAction<
