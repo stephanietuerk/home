@@ -1,12 +1,21 @@
-<div class="panel">
+<div class="panel" [class.is-small]="series().overall?.isSmall">
   <div class="panel-header">
     <p class="panel-name">{{ series().name }}</p>
     <p class="panel-values">
-      <span class="number">{{ endValueLabel() }}</span> in
-      {{ context().endYear }}
-      <span class="separator" aria-hidden="true">·</span>
-      <span class="number">{{ changeLabel() }}</span> vs.
-      {{ context().compareLabel }}
+      @if (series().overall; as overall) {
+        @if (overall.share !== null) {
+          <span class="number">{{ overallShareLabel() }}</span> of
+          <span class="number">{{ overallTotalLabel() }}</span> jobs
+        } @else {
+          No jobs
+        }
+      } @else {
+        <span class="number">{{ endValueLabel() }}</span> in
+        {{ context().endYear }}
+        <span class="separator" aria-hidden="true">·</span>
+        <span class="number">{{ changeLabel() }}</span> vs.
+        {{ context().compareLabel }}
+      }
     </p>
   </div>
   <vic-xy-chart [config]="chartConfig" class="panel-chart">

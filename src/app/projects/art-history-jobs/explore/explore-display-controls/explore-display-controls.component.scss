@@ -12,7 +12,8 @@
 .display-controls {
   @include controls.controls-grid;
 
-  // "Change from" shares the first row, starting at page column 3
+  // "Percent of" and "Change from" are in page columns 3 and 4, one under the
+  // other if both apply
   @include page.above(tokens.$wide) {
     grid-template-columns: repeat(tokens.$column-count, minmax(0, 1fr));
   }
@@ -22,12 +23,18 @@
   display: contents;
 }
 
-.control.change {
+.control.aside {
   @include page.above(tokens.$wide) {
-    grid-column: span 2;
+    grid-column: 3 / span 2;
     display: flex;
     align-items: baseline;
     gap: tokens.$space-sm;
+
+    // The same width for each, so their controls line up
+    .control-label {
+      flex-shrink: 0;
+      width: tokens.$aside-label-width;
+    }
   }
 }
 
@@ -50,6 +57,11 @@
     grid-column: auto;
     max-width: tokens.$slider-max-width;
   }
+}
+
+.control.years .control-label {
+  // Starts a row even without "Change from" to fill the one above
+  grid-column-start: 1;
 }
 
 .years .control-label,

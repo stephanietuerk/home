@@ -1,7 +1,11 @@
 import { JobProperty } from '../art-history-data.model';
-import { getExploreChartTitle } from './explore-chart-title';
+import {
+  getExploreChartTitle,
+  getPercentBaseOptions,
+} from './explore-chart-title';
 import {
   ExploreSelections,
+  PercentBase,
   ValueType,
 } from './explore-selections/explore-selections.model';
 
@@ -10,6 +14,7 @@ describe('getExploreChartTitle', () => {
   beforeEach(() => {
     selections = {
       valueType: ValueType.percent,
+      percentBase: PercentBase.filters,
       years: { start: 2011, end: 2026 },
       fieldValues: ['All'],
       tenureValues: ['All'],
@@ -72,5 +77,45 @@ describe('getExploreChartTitle', () => {
     expect(getExploreChartTitle(JobProperty.rank, selections)).toBe(
       "Each rank's share of all jobs in Ancient Art with unknown tenure status, 2011–2026"
     );
+  });
+
+  describe("shares of each category's jobs", () => {
+    beforeEach(() => {
+      selections.percentBase = PercentBase.category;
+    });
+    const title = (compareBy: 'field' | 'tenure' | 'rank') =>
+      getExploreChartTitle(compareBy, selections);
+    it('names the filters first', () => {
+      selections.tenureValues = ['Tenure track'];
+      expect(title('field')).toBe(
+        "Tenure-track share of each field's jobs, 2011–2026"
+      );
+      selections.rankValues = ['Assistant professor'];
+      expect(title('field')).toBe(
+        "Tenure-track assistant professor share of each field's jobs, 2011–2026"
+      );
+    });
+    it('names the field filter', () => {
+      selections.fieldValues = ['Ancient Art'];
+      selections.tenureValues = ['Unknown'];
+      expect(title('rank')).toBe(
+        "Unknown-tenure Ancient Art share of each rank's jobs, 2011–2026"
+      );
+    });
+    it('does not apply with no filters or to counts', () => {
+      expect(title('field')).toBe("Each field's share of all jobs, 2011–2026");
+      selections.tenureValues = ['Tenure track'];
+      selections.valueType = ValueType.count;
+      expect(title('field')).toBe(
+        'Count of tenure-track jobs by field, 2011–2026'
+      );
+    });
+  });
+
+  it('labels what percents can be shares of', () => {
+    selections.tenureValues = ['Tenure track'];
+    expect(
+      getPercentBaseOptions(JobProperty.field, selections).map((x) => x.label)
+    ).toEqual(['All tenure-track jobs', "Each field's jobs"]);
   });
 });

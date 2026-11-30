@@ -1,9 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { Observable, filter, map } from 'rxjs';
+import { Observable, combineLatest, filter, map } from 'rxjs';
 import { ExploreDataService } from '../explore-data.service';
+import { getPercentBaseOptions } from '../explore-chart-title';
+import {
+  canChoosePercentBase,
+  isShareOfCategory,
+} from '../explore-percent-base';
 import { valueTypeOptions } from '../explore-selections/explore-selections.constants';
-import { ValueType } from '../explore-selections/explore-selections.model';
+import {
+  PercentBase,
+  ValueType,
+} from '../explore-selections/explore-selections.model';
 import {
   SegmentedControlComponent,
   SegmentedControlOption,
@@ -12,6 +20,10 @@ import { YearsSelectionComponent } from './years-selection/years-selection.compo
 
 interface ViewModel {
   valueType: keyof typeof ValueType;
+  percentBase: keyof typeof PercentBase;
+  /** Empty if there's nothing to choose between */
+  percentBaseOptions: SegmentedControlOption<keyof typeof PercentBase>[];
+  showChange: boolean;
   changeIsAverage: boolean;
   changeOptions: SegmentedControlOption<boolean>[];
 }
@@ -29,9 +41,17 @@ export class ExploreDisplayControlsComponent {
   vm$: Observable<ViewModel>;
 
   constructor(public dataService: ExploreDataService) {
-    this.vm$ = this.dataService.selections$.pipe(
-      filter((selections) => !!selections),
-      map((selections) => ({
+    this.vm$ = combineLatest([
+      this.dataService.selections$,
+      this.dataService.entityCategory$,
+    ]).pipe(
+      filter(([selections]) => !!selections),
+      map(([selections, compareBy]) => ({
+        percentBase: selections.percentBase,
+        percentBaseOptions: canChoosePercentBase(compareBy, selections)
+          ? getPercentBaseOptions(compareBy, selections)
+          : [],
+        showChange: !isShareOfCategory(compareBy, selections),
         valueType: selections.valueType,
         changeIsAverage: selections.changeIsAverage,
         changeOptions: [

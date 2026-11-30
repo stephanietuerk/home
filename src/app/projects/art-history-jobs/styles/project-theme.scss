@@ -118,6 +118,13 @@
     }
   }
 
+  // Its labels can be long, so they wrap on narrow screens
+  .percent-base .segmented-control .segment {
+    display: flex;
+    align-items: center;
+    white-space: normal;
+  }
+
   // Instructions that differ by input
   .for-touch {
     display: none;

@@ -43,6 +43,13 @@ app-explore-multiple-panel {
   }
 }
 
+.panel.is-small {
+  .panel-name,
+  .panel-values .number {
+    color: colors.$alt-neutral-55;
+  }
+}
+
 .panel-chart {
   min-width: 0;
 
@@ -74,6 +81,11 @@ app-explore-multiple-panel {
 .panel-chart .vic-lines-marker {
   stroke: tokens.$background;
   stroke-width: tokens.$stroke-data;
+
+  // Shown without hover, and too small to lose its edge to an outline
+  &.is-lone {
+    stroke: none;
+  }
 }
 
 .panel-rule {

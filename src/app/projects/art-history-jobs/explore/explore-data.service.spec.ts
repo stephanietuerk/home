@@ -4,6 +4,7 @@ import { ArtHistoryDataService } from '../art-history-data.service';
 import { ExploreDataService } from './explore-data.service';
 import {
   ExploreSelections,
+  PercentBase,
   ValueType,
 } from './explore-selections/explore-selections.model';
 
@@ -100,6 +101,36 @@ describe('ExploreDataService', () => {
       select({ rankValues: [rank] })
     );
     expect(values('count')).toEqual([4, 4]);
+  });
+
+  describe("shares of each category's jobs", () => {
+    beforeEach(() => select({ percentBase: PercentBase.category }));
+
+    it("uses each field's jobs as the total", () => {
+      select({ tenureValues: ['Tenure track'], rankValues: ['All'] });
+      select({ fieldValues: ['A'] });
+      expect(values('count')).toEqual([4]);
+      expect(values('total')).toEqual([6]);
+    });
+
+    it("uses each rank's jobs as the total when comparing ranks", () => {
+      service.setCompareBy(JobProperty.rank);
+      select({
+        fieldValues: ['A'],
+        tenureValues: ['All'],
+        rankValues: [assistant, associate],
+      });
+      expect(values('count')).toEqual([4, 3]);
+      expect(values('total')).toEqual([8, 5]);
+    });
+
+    it('has no percent if a category has no jobs', () => {
+      data.forEach((x) => {
+        if (x.field === 'A') x.count = 0;
+      });
+      select({ tenureValues: ['Tenure track'], fieldValues: ['A'] });
+      expect(values('percent')).toEqual([undefined]);
+    });
   });
 
   it('gives no percents or totals for counts', () => {

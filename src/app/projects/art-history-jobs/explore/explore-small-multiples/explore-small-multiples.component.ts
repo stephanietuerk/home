@@ -6,7 +6,14 @@ import { ArtHistoryFieldsService } from '../../art-history-fields.service';
 import { getExploreChartTitle } from '../explore-chart-title';
 import { EntityCategory } from '../explore-data.model';
 import { ExploreDataService } from '../explore-data.service';
+import { isShareOfCategory } from '../explore-percent-base';
 import { ExploreSelections } from '../explore-selections/explore-selections.model';
+import {
+  compareOverallShares,
+  getOverallShare,
+  getRuns,
+  smallTotal,
+} from './explore-overall-share';
 import { ExploreMultiplePanelComponent } from './explore-multiple-panel/explore-multiple-panel.component';
 import {
   ExplorePanelContext,
@@ -15,6 +22,8 @@ import {
 
 interface ViewModel {
   title: string;
+  keyLabel: string;
+  smallNote: string | null;
   series: ExploreSeries[];
   context: ExplorePanelContext;
   emptyMessage: string;
@@ -59,7 +68,8 @@ export class ExploreSmallMultiplesComponent {
     entityCategory: EntityCategory
   ): ViewModel {
     const valueType = selections.valueType;
-    const series = this.getSeries(data, selections, entityCategory);
+    const ofCategory = isShareOfCategory(entityCategory, selections);
+    const series = this.getSeries(data, selections, entityCategory, ofCategory);
     const maxValue = Math.max(
       0,
       ...series.flatMap((s) => s.data.map((d) => d[valueType] ?? 0))
@@ -69,11 +79,19 @@ export class ExploreSmallMultiplesComponent {
       : `${selections.years.start}`;
     return {
       title: getExploreChartTitle(entityCategory, selections),
+      keyLabel: ofCategory
+        ? 'Share over all the years shown'
+        : selections.changeIsAverage
+          ? 'Average for the years shown'
+          : `${compareLabel} value`,
+      smallNote: series.some((x) => x.overall?.isSmall)
+        ? `Those with fewer than ${smallTotal} jobs are last, in grey`
+        : null,
       series,
       context: {
         valueType,
-        yDomain: [0, maxValue || 1],
-        xTickValues: this.getXTickValues(series),
+        yDomain: [0, ofCategory ? 1 : maxValue || 1],
+        xTickValues: this.getXTickValues(data),
         endYear: selections.years.end,
         compareLabel,
       },
@@ -81,15 +99,16 @@ export class ExploreSmallMultiplesComponent {
     };
   }
 
-  private getXTickValues(series: ExploreSeries[]): Date[] {
-    const years = series[0]?.data.map((d) => d.year) ?? [];
+  private getXTickValues(data: JobDatum[]): Date[] {
+    const years = data.map((d) => d.year).sort((a, b) => +a - +b);
     return years.length ? [years[0], years[years.length - 1]] : [];
   }
 
   private getSeries(
     data: JobDatum[],
     selections: ExploreSelections,
-    entityCategory: EntityCategory
+    entityCategory: EntityCategory,
+    ofCategory: boolean
   ): ExploreSeries[] {
     const valueType = selections.valueType;
     const groups = new Map<string, JobDatum[]>();
@@ -110,9 +129,12 @@ export class ExploreSmallMultiplesComponent {
         (d) => d.year.getUTCFullYear() === selections.years.start
       );
       const endValue = getValue(end);
-      const compareValue = selections.changeIsAverage
-        ? sorted.reduce((acc, d) => acc + getValue(d), 0) / sorted.length
-        : getValue(start);
+      const overall = ofCategory ? getOverallShare(sorted) : null;
+      const compareValue = overall
+        ? overall.share
+        : selections.changeIsAverage
+          ? sorted.reduce((acc, d) => acc + getValue(d), 0) / sorted.length
+          : getValue(start);
       return {
         name,
         color: this.fieldsService.getColorForField(
@@ -120,12 +142,15 @@ export class ExploreSmallMultiplesComponent {
             ? name
             : selections.fieldValues[0]
         ),
-        data: sorted,
+        data: getRuns(sorted, (d) => d[valueType] !== undefined),
         endValue,
         compareValue,
         change: endValue - compareValue,
+        overall,
       };
     });
-    return series.sort((a, b) => b.endValue - a.endValue);
+    return series.sort(
+      ofCategory ? compareOverallShares : (a, b) => b.endValue - a.endValue
+    );
   }
 }

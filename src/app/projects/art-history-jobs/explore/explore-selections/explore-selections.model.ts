@@ -12,6 +12,14 @@ export enum ValueType {
   percent = 'percent',
 }
 
+/** What a percent is a share of */
+export enum PercentBase {
+  /** All the jobs the filters leave: each field's share of tenure-track jobs */
+  filters = 'filters',
+  /** All of a category's jobs: the tenure-track share of each field's jobs */
+  category = 'category',
+}
+
 export enum FilterType {
   filter = 'filter',
   disaggregate = 'disaggregate',
@@ -50,6 +58,7 @@ export interface ExploreFormSelections {
 
 export interface ExploreSelections {
   valueType: keyof typeof ValueType;
+  percentBase: keyof typeof PercentBase;
   years: ExploreYearsSelection;
   fieldValues: string[];
   fieldUse: keyof typeof FilterType;

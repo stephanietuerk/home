@@ -11,6 +11,7 @@ import {
 import { JobDatum, JobProperty, LineDef } from '../art-history-data.model';
 import { ArtHistoryDataService } from '../art-history-data.service';
 import { EntityCategory } from './explore-data.model';
+import { isShareOfCategory } from './explore-percent-base';
 import {
   fieldValueOptions,
   rankValueOptions,
@@ -19,6 +20,7 @@ import {
 import {
   ExploreSelections,
   FilterType,
+  PercentBase,
   ValueType,
   VariableOption,
 } from './explore-selections/explore-selections.model';
@@ -27,6 +29,7 @@ import {
 export class ExploreDataService {
   defaultSelections: ExploreSelections = {
     valueType: ValueType.percent,
+    percentBase: PercentBase.filters,
     years: {
       start: undefined,
       end: undefined,
@@ -113,7 +116,13 @@ export class ExploreDataService {
           const categoriesAccessor =
             this.getLineChartCategoriesAccessor(selections);
           aggregatedData.forEach((x) => {
-            this.setPercentValueOnDatum(x, lineDef, data, categoriesAccessor);
+            this.setPercentValueOnDatum(
+              x,
+              lineDef,
+              data,
+              categoriesAccessor,
+              isShareOfCategory(categoriesAccessor, selections)
+            );
           });
         } else {
           aggregatedData.forEach((x) => {
@@ -205,13 +214,18 @@ export class ExploreDataService {
     x: JobDatum,
     def: LineDef,
     allData: JobDatum[],
-    categoriesAccessor: string
+    categoriesAccessor: EntityCategory,
+    ofCategory: boolean
   ): void {
     let totalData: JobDatum[];
     const dataForYear = allData.filter(
       (d) => d.year.getUTCFullYear() === x.year.getUTCFullYear()
     );
-    if (categoriesAccessor === JobProperty.tenure) {
+    if (ofCategory) {
+      const all: LineDef = { field: 'All', tenure: 'All', rank: 'All' };
+      const total = { ...all, [categoriesAccessor]: def[categoriesAccessor] };
+      totalData = this.getFilteredDataForLineDef(total, dataForYear);
+    } else if (categoriesAccessor === JobProperty.tenure) {
       totalData = dataForYear.filter(
         (d) =>
           d.field === def.field &&
@@ -236,7 +250,9 @@ export class ExploreDataService {
     }
     // Spread over several rows if it's for one rank, like the count
     x.total = this.getSummedCountFromData(totalData);
-    x.percent = x.total ? x.count / x.total : 0;
+    // A category with no jobs in a year has no share of them, rather than 0%
+    const empty = ofCategory ? undefined : 0;
+    x.percent = x.total ? x.count / x.total : empty;
   }
 
   private transformDataRankToString(data: JobDatum[]): JobDatum[] {
