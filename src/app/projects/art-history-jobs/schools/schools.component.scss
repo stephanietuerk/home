@@ -41,18 +41,18 @@
   }
 
   .legend-label {
-    padding-top: grid(4);
-    text-transform: uppercase;
-    letter-spacing: 0.1rem;
-    font-size: 0.8rem;
-    padding-bottom: grid(1);
-    padding-left: grid(2);
+    @include label-2xs-caps;
+    padding-top: grid(8);
+    padding-bottom: grid(2);
   }
 
+  // Divider before the charts, as under the Explore controls
   .legend {
     display: flex;
     flex-wrap: wrap;
-    padding-left: grid(2);
+    row-gap: grid(1);
+    padding-bottom: grid(3);
+    border-bottom: 1px solid colors.$alt-neutral-88;
   }
 
   .legend-item {
@@ -61,19 +61,19 @@
     padding-right: grid(4);
   }
 
+  // Square, like the job squares in the charts
   .legend-color {
-    width: grid(3);
-    height: grid(3);
-    margin-right: grid(1);
+    width: grid(2.5);
+    height: grid(2.5);
+    margin-right: grid(1.5);
     flex-shrink: 0;
     position: relative;
     top: 3px;
   }
 
   .legend-text {
-    @include font-sans-light;
-    font-size: 0.9rem;
-    line-height: 1.2;
+    @include body-2xs;
+    line-height: 1.3;
   }
 
   .charts-container {
@@ -243,9 +243,9 @@
   }
 
   .school-name {
-    @include font-mono-expressive-medium;
-    font-size: 0.9rem;
-    line-height: 1;
+    // Same style as the Explore panel names
+    @include label-xs;
+    line-height: 1.15;
     padding-bottom: grid(1);
     height: grid(6);
     display: flex;

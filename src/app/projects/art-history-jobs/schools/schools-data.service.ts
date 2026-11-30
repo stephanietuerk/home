@@ -56,8 +56,8 @@ export class SchoolsDataService {
   tenureOptions = tenureOptions;
   rankOptions = rankOptions;
   sortOptions = [
-    { value: SchoolSort.desc, label: 'Jobs' },
-    { value: SchoolSort.asc, label: 'Jobs' },
+    { value: SchoolSort.desc, label: 'Most jobs' },
+    { value: SchoolSort.asc, label: 'Fewest jobs' },
     { value: SchoolSort.alpha, label: 'A to Z' },
   ];
   yearRange: string[];

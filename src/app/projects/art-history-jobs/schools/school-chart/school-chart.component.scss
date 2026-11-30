@@ -32,5 +32,5 @@
 .years-readout {
   display: flex;
   justify-content: space-between;
-  @include label-2xs(numeric);
+  @include label-2xs;
 }

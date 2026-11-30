@@ -9,7 +9,7 @@ import { ExploreDataService } from '../explore-data.service';
 import {
   SegmentedControlComponent,
   SegmentedControlOption,
-} from '../segmented-control/segmented-control.component';
+} from '../../../../shared/components/segmented-control/segmented-control.component';
 import {
   fieldValueOptions,
   rankValueOptions,

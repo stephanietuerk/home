@@ -7,7 +7,7 @@ import { ValueType } from '../explore-selections/explore-selections.model';
 import {
   SegmentedControlComponent,
   SegmentedControlOption,
-} from '../segmented-control/segmented-control.component';
+} from '../../../../shared/components/segmented-control/segmented-control.component';
 import { YearsSelectionComponent } from './years-selection/years-selection.component';
 
 interface ViewModel {
