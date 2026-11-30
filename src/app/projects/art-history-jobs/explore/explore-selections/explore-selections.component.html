@@ -10,7 +10,7 @@
       ></app-segmented-control>
     </div>
     <div class="selection-row">
-      <span class="row-label">{{ vm.valuesLabel }}</span>
+      <span class="row-label values-label">{{ vm.valuesLabel }}</span>
       <div class="values">
         <div class="chips" role="group" [attr.aria-label]="vm.valuesLabel">
           @for (option of vm.valueOptions; track option.key) {

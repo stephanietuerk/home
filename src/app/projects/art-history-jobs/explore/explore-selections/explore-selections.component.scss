@@ -9,6 +9,13 @@
 
 .explore-selections {
   @include controls.controls-grid;
+
+  // Size the label column to the longest unbreakable label, not the longest
+  // phrase. "Compare" and "Filter by" stay one line; "Tenure statuses" wraps.
+  // The shared mixin already stacks the columns below 640px.
+  @media screen and (min-width: 641px) {
+    grid-template-columns: min-content 1fr;
+  }
 }
 
 // Each row's label and control share the parent grid's columns
@@ -17,7 +24,12 @@
 }
 
 .row-label {
+  white-space: nowrap;
   @include controls.controls-row-label;
+}
+
+.values-label {
+  white-space: normal;
 }
 
 .values {
