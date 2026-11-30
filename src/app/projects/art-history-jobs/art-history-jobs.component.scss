@@ -161,11 +161,11 @@
 
   .scroll-arrows {
     align-self: flex-end;
-    transform: scale(1.5);
+    transform: scale(1.25);
     line-height: 0.5;
 
     @media screen and (max-width: 500px) {
-      transform: scale(1.3);
+      transform: scale(1.15);
     }
   }
 }

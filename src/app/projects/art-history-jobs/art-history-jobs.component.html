@@ -116,11 +116,8 @@
         currentSectionName === this.sectionNames[0] ? 'hidden' : null
       "
       (click)="jumpToPrevious()"
-      ><app-svg-icon
-        class="scroll-arrows"
-        name="keyboard-double-arrow-up"
-      ></app-svg-icon
-      ><p class="scroll-to-next-label">Jump to previous section</p></button
+      ><app-svg-icon class="scroll-arrows" name="arrow-upward"></app-svg-icon
+      ><p class="scroll-to-next-label">Previous section</p></button
     >
     <button
       class="scroll-to-next-section next"
@@ -135,11 +132,8 @@
           : null
       "
       (click)="jumpToNext()"
-      ><p class="scroll-to-next-label">Jump to next section</p>
-      <app-svg-icon
-        class="scroll-arrows"
-        name="keyboard-double-arrow-down"
-      ></app-svg-icon
+      ><p class="scroll-to-next-label">Next section</p>
+      <app-svg-icon class="scroll-arrows" name="arrow-downward"></app-svg-icon
     ></button>
   }
 </div>
