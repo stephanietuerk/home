@@ -52,7 +52,7 @@
     "@angular-eslint/template-parser": "19.3.0",
     "@angular/cli": "^19.2.10",
     "@angular/compiler-cli": "^19.2.25",
-    "@angular/language-service": "^19.2.25",
+    "@angular/language-service": "^22.3.0",
     "@types/chai": "^5.2.2",
     "@types/cypress": "^0.1.6",
     "@types/d3": "^7.4.2",
