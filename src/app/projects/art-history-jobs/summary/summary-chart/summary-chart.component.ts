@@ -131,26 +131,19 @@ export class SummaryChartComponent implements OnInit {
     this.vm$ = combineLatest([
       this.summaryService.jobsData$,
       this.summaryService.sortedTableData$,
-      this.summaryService.displayedField$,
+      this.summaryService.displayedFields$,
       this.breakpoints.observe(narrowViewport).pipe(map((x) => x.matches)),
     ]).pipe(
-      map(([data, sortedTableData, displayedField, isNarrow]) => {
+      map(([data, sortedTableData, displayedFields, isNarrow]) => {
         const chartData = this.getChartData(data);
-        const chartSort = this.getChartSort(sortedTableData);
-        return this.getViewModel(
-          chartData,
-          chartSort,
-          displayedField,
-          isNarrow
-        );
+        const chartSort = this.getChartSort(sortedTableData, displayedFields);
+        return this.getViewModel(chartData, chartSort, isNarrow);
       })
     );
   }
 
   getChartData(data: JobDatum[]): JobDatum[] {
-    // Includes the 'All' field so it can be shown on its own when its table
-    // row is hovered. The color dimension's domain decides which fields are
-    // drawn.
+    // Holds every field; the color dimension's domain decides which are drawn.
     const filteredData = data.filter(
       (x) => x.tenure === 'All' && x.rank[0] === 'All'
     );
@@ -172,8 +165,8 @@ export class SummaryChartComponent implements OnInit {
   }
 
   /**
-   * The top of the full stack, so the y-axis stays the same when only one
-   * field is shown.
+   * The top of the full stack, so the y-axis stays the same when only some
+   * fields are shown.
    */
   getMaxStackTotal(data: JobDatum[]): number {
     const totalsByYear = rollup(
@@ -184,9 +177,18 @@ export class SummaryChartComponent implements OnInit {
     return max(totalsByYear.values());
   }
 
-  getChartSort(tableData: JobTableDatum[]): ChartSort {
-    const func = this.getStackSortFunction(tableData);
-    const order = this.getKeyOrder(tableData);
+  /**
+   * The order to stack the displayed fields in (all fields when
+   * displayedFields is null): the table's order, top row on top.
+   */
+  getChartSort(
+    tableData: JobTableDatum[],
+    displayedFields: string[] | null
+  ): ChartSort {
+    const order = this.getKeyOrder(tableData).filter(
+      (x) => !displayedFields || displayedFields.includes(x)
+    );
+    const func = this.getStackSortFunction([...order].reverse());
     return {
       function: func,
       categoryOrder: order,
@@ -194,8 +196,7 @@ export class SummaryChartComponent implements OnInit {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  getStackSortFunction(data: JobTableDatum[]): (series: any) => number[] {
-    const orderedFields = this.getOrderedFields(data);
+  getStackSortFunction(orderedFields: string[]): (series: any) => number[] {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return (series: any): number[] => {
       let n = series.length;
@@ -208,13 +209,6 @@ export class SummaryChartComponent implements OnInit {
     };
   }
 
-  getOrderedFields(rows: JobTableDatum[]): string[] {
-    return rows
-      .map((x) => x.field)
-      .filter((x) => x !== 'All')
-      .reverse();
-  }
-
   getKeyOrder(rows: JobTableDatum[]): string[] {
     return rows.map((x) => x.field).filter((x) => x !== 'All');
   }
@@ -222,12 +216,9 @@ export class SummaryChartComponent implements OnInit {
   getViewModel(
     data: JobDatum[],
     chartSort: ChartSort,
-    displayedField: string | null,
     isNarrow: boolean
   ): ViewModel {
-    const visibleFields = displayedField
-      ? [displayedField]
-      : chartSort.categoryOrder;
+    const visibleFields = chartSort.categoryOrder;
 
     const chartConfig = this.chart
       .margin(this.margin)
@@ -274,7 +265,7 @@ export class SummaryChartComponent implements OnInit {
           .domain(visibleFields)
           .scale((d) => this.fieldsService.getColorForField(d))
       )
-      .stackOrder(displayedField ? null : chartSort.function)
+      .stackOrder(visibleFields.length > 1 ? chartSort.function : null)
       .categoricalOrder(visibleFields)
       .getConfig();
 

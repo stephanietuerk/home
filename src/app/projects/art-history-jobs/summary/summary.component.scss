@@ -59,8 +59,10 @@
   gap: grid(1.5);
 }
 
-.pinned-note {
+.selection-note {
   flex-wrap: wrap;
+  // More room before "Show all fields" so it reads as a separate action
+  column-gap: grid(3);
 
   // visibility (not display) keeps the line's space and also removes the
   // button from the tab order and accessibility tree
@@ -69,9 +71,11 @@
   }
 }
 
-.pinned-note-field,
+.selection-note-count,
 .data-note-emphasis {
   @include type.label;
+  // Sets the value off from its label, on top of the word space
+  margin-left: grid(1);
 }
 
 .show-all-button {

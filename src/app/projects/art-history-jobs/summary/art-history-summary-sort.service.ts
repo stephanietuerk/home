@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { max, min } from 'd3';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep, isEqual } from 'lodash-es';
 import {
   BehaviorSubject,
   combineLatest,
@@ -40,13 +40,30 @@ export class ArtHistorySummaryService {
   yearInfo$: Observable<SummaryYearInfo>;
   selectedComparisonYear$: Observable<number>;
   hoveredField$ = this.hoveredField.asObservable().pipe(distinctUntilChanged());
-  // A field the user clicked to keep the chart on, until they clear it.
-  private pinnedField = new BehaviorSubject<string | null>(null);
-  pinnedField$ = this.pinnedField.asObservable().pipe(distinctUntilChanged());
-  /** The field the chart shows on its own: a hovered row previews over a pinned one. */
-  displayedField$ = combineLatest([this.hoveredField$, this.pinnedField$]).pipe(
-    map(([hovered, pinned]) => hovered ?? pinned),
-    distinctUntilChanged()
+  // Fields the user clicked to build their own stack. Empty means all fields.
+  private selectedFields = new BehaviorSubject<string[]>([]);
+  selectedFields$ = this.selectedFields
+    .asObservable()
+    .pipe(distinctUntilChanged((a, b) => isEqual(a, b)));
+  /**
+   * The fields the chart stacks, or null for all of them. A hovered row
+   * previews adding that field to the selection; with nothing selected it
+   * shows the hovered field on its own. Hovering 'All' previews the full stack.
+   */
+  displayedFields$: Observable<string[] | null> = combineLatest([
+    this.hoveredField$,
+    this.selectedFields$,
+  ]).pipe(
+    map(([hovered, selected]) => {
+      if (hovered === 'All') {
+        return null;
+      }
+      if (hovered && !selected.includes(hovered)) {
+        return [...selected, hovered];
+      }
+      return selected.length ? selected : null;
+    }),
+    distinctUntilChanged((a, b) => isEqual(a, b))
   );
   orderedFields$ = this.orderedFields.asObservable();
   tableHeaders: TableHeader[] = tableHeaders;
@@ -167,12 +184,22 @@ export class ArtHistorySummaryService {
     this.comparisonYear.next(year);
   }
 
-  togglePinnedField(field: string): void {
-    this.pinnedField.next(this.pinnedField.value === field ? null : field);
+  /** Adds or removes a field. 'All' isn't a field: it clears the selection. */
+  toggleSelectedField(field: string): void {
+    if (field === 'All') {
+      this.clearSelectedFields();
+      return;
+    }
+    const selected = this.selectedFields.value;
+    this.selectedFields.next(
+      selected.includes(field)
+        ? selected.filter((x) => x !== field)
+        : [...selected, field]
+    );
   }
 
-  clearPinnedField(): void {
-    this.pinnedField.next(null);
+  clearSelectedFields(): void {
+    this.selectedFields.next([]);
   }
 
   setHoveredField(field: string | null): void {
