@@ -74,7 +74,7 @@
             <!-- One flex item, so the line's gap only separates the text
                  from the button and the words keep normal spacing -->
             <span
-              >Showing
+              >Showing:
               <span class="selection-note-count"
                 >{{ selectedFields?.length }} of {{ fieldCount }}</span
               >
@@ -92,7 +92,7 @@
                readers hear changes from this always-present region -->
           <p class="cdk-visually-hidden" aria-live="polite">
             @if (selectedFields?.length) {
-              Showing {{ selectedFields.length }} of {{ fieldCount }} fields
+              Showing: {{ selectedFields.length }} of {{ fieldCount }} fields
             } @else {
               Showing all fields
             }
