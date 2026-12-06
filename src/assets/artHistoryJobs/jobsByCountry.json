@@ -167,7 +167,7 @@
               {
                 "id": "318",
                 "tenure": "Tenure track",
-                "rank": ["assistant_prof", "assistant_prof, associate_prof"],
+                "rank": ["assistant_prof"],
                 "field": ["Asian / Asian Diaspora Art", "Latin American Art"]
               },
               {
@@ -11156,7 +11156,7 @@
               {
                 "id": "1276",
                 "tenure": "Non-tenure track",
-                "rank": ["vap, lecturer", "vap"],
+                "rank": ["vap, lecturer"],
                 "field": [
                   "Ancient Art",
                   "Architecture",
