@@ -69,8 +69,8 @@ export class SummaryComponent implements OnInit {
   }
 
   @HostListener('document:keydown.escape')
-  clearPinnedField(): void {
-    this.summaryService.clearPinnedField();
+  clearSelectedFields(): void {
+    this.summaryService.clearSelectedFields();
   }
 
   handleTableSort(activeSort: { id: string; sort: TableSort }): void {

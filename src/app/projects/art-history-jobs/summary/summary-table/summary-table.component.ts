@@ -33,7 +33,7 @@ export class SummaryTableComponent implements OnChanges {
   @Output() activeSort = new EventEmitter<ActiveTableSort>(null);
   @Output() hoveredRow = new EventEmitter<string | null>();
   @Output() rowClick = new EventEmitter<string>();
-  @Input() pinnedField: string | null = null;
+  @Input() selectedFields: string[] = [];
   @Input() headers: TableHeader[];
   @Input() rows: any[];
 
@@ -84,6 +84,10 @@ export class SummaryTableComponent implements OnChanges {
     if ((event.target as HTMLElement).matches(':focus-visible')) {
       this.hoveredRow.emit(field);
     }
+  }
+
+  isSelected(field: string): boolean {
+    return this.selectedFields.includes(field);
   }
 
   getTextColor(field: string): string {

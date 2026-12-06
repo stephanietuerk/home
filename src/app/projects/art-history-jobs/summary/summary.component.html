@@ -2,12 +2,12 @@
   <span class="for-mouse">Hover over</span><span class="for-touch">Tap</span>
   the chart to see counts of jobs by fields for individual years.
   <span class="for-mouse"
-    >Hover over a field in the table to see it on its own in the chart; click to
-    retain that view.</span
+    >Hover over a field in the table to see it on its own in the chart; click
+    fields to build your own stack.</span
   >
   <span class="for-touch"
-    >Tap a field in the table to see it on its own in the chart; tap it again to
-    see them all.</span
+    >Tap fields in the table to add them to the chart; tap again to remove
+    them.</span
   >
 </p>
 @if (summaryService.sortedTableData$ | async; as tableData) {
@@ -61,22 +61,35 @@
             </svg>
             Data for {{ yearInfo.inProgressYear }} are not yet complete
           </p>
-          <!-- Always rendered (hidden when nothing is frozen) so the chart
-               and table don't shift when a field is frozen -->
-          @let pinnedField = summaryService.pinnedField$ | async;
+          <!-- Always rendered (hidden when nothing is selected) so the chart
+               and table don't shift when fields are selected -->
+          @let selectedFields = summaryService.selectedFields$ | async;
+          @let fieldCount = tableData.length - 1;
           <p
-            class="data-note-line pinned-note"
-            [class.is-hidden]="!pinnedField"
+            class="data-note-line selection-note"
+            [class.is-hidden]="!selectedFields?.length"
           >
-            Showing only
-            <span class="pinned-note-field">{{ pinnedField }}</span>
+            Showing
+            <span class="selection-note-count"
+              >{{ selectedFields?.length }} of {{ fieldCount }}</span
+            >
+            fields
             <button
               type="button"
               class="show-all-button"
-              (click)="summaryService.clearPinnedField()"
+              (click)="summaryService.clearSelectedFields()"
             >
               Show all fields
             </button>
+          </p>
+          <!-- The note above is hidden while nothing is selected, so screen
+               readers hear changes from this always-present region -->
+          <p class="cdk-visually-hidden" aria-live="polite">
+            @if (selectedFields?.length) {
+              Showing {{ selectedFields.length }} of {{ fieldCount }} fields
+            } @else {
+              Showing all fields
+            }
           </p>
         </div>
         @if (
@@ -107,8 +120,8 @@
         [rows]="tableData"
         (activeSort)="handleTableSort($event)"
         (hoveredRow)="summaryService.setHoveredField($event)"
-        [pinnedField]="summaryService.pinnedField$ | async"
-        (rowClick)="summaryService.togglePinnedField($event)"
+        [selectedFields]="(summaryService.selectedFields$ | async) ?? []"
+        (rowClick)="summaryService.toggleSelectedField($event)"
       ></app-summary-table>
     </div>
   </div>

@@ -28,7 +28,7 @@
     @for (row of rows; track $index) {
       <tr
         class="data row"
-        [class.pinned]="row[headers[0].id] === pinnedField"
+        [class.selected]="isSelected(row[headers[0].id])"
         [style.--color]="getTextColor(row[headers[0].id])"
         (pointerenter)="onRowHover($event, row[headers[0].id])"
         (click)="rowClick.emit(row[headers[0].id])"
@@ -39,11 +39,17 @@
           [ngClass]="headers[0].align"
         >
           <!-- Keyboard access to the row's click action. Its click bubbles up
-               to the row, so the row handles both mouse and keyboard. -->
+               to the row, so the row handles both mouse and keyboard. A field
+               toggles in and out of the selection; 'All' clears it, so it
+               isn't a toggle. -->
           <button
             type="button"
             class="field-label"
-            [attr.aria-pressed]="row[headers[0].id] === pinnedField"
+            [attr.aria-pressed]="
+              row[headers[0].id] === 'All'
+                ? null
+                : isSelected(row[headers[0].id])
+            "
             (focus)="onRowFocus($event, row[headers[0].id])"
             (blur)="hoveredRow.emit(null)"
           >
@@ -55,17 +61,22 @@
           @if (header.formatter) {
             <td
               class="data cell"
-              [ngClass]="[header.align, header.cellClass?.(row[header.id]) ?? '']"
+              [ngClass]="[
+                header.align,
+                header.cellClass?.(row[header.id]) ?? '',
+              ]"
             >
               {{ header.formatter(row[header.id]) }}
             </td>
           } @else {
             <td
               class="data cell"
-              [ngClass]="[header.align, header.cellClass?.(row[header.id]) ?? '']"
-            >{{
-              row[header.id]
-            }}</td>
+              [ngClass]="[
+                header.align,
+                header.cellClass?.(row[header.id]) ?? '',
+              ]"
+              >{{ row[header.id] }}</td
+            >
           }
         }
       </tr>

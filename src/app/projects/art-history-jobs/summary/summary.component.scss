@@ -59,7 +59,7 @@
   gap: grid(1.5);
 }
 
-.pinned-note {
+.selection-note {
   flex-wrap: wrap;
 
   // visibility (not display) keeps the line's space and also removes the
@@ -69,7 +69,7 @@
   }
 }
 
-.pinned-note-field,
+.selection-note-count,
 .data-note-emphasis {
   @include type.label;
 }

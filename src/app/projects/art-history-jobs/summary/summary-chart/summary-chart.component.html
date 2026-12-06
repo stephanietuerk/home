@@ -71,12 +71,15 @@
       <div class="tooltip-container" *ngIf="tooltipData.data">
         <div class="year-row">
           <p class="tooltip-label x">{{ tooltipData.data[0].values.x }}</p>
-          <p
-            ><span class="total-label">Total</span>
-            <span class="total-value">{{
-              tooltipData | appGetTotalFromData: 'count'
-            }}</span></p
-          >
+          <!-- With one field, the total would repeat its value -->
+          @if (tooltipData.data.length > 1) {
+            <p
+              ><span class="total-label">Total</span>
+              <span class="total-value">{{
+                tooltipData | appGetTotalFromData: 'count'
+              }}</span></p
+            >
+          }
         </div>
         @for (datum of tooltipData.data; track $index) {
           <div class="tooltip-field-value-row">
