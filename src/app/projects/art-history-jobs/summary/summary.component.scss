@@ -62,7 +62,7 @@
 .selection-note {
   flex-wrap: wrap;
   // More room before "Show all fields" so it reads as a separate action
-  column-gap: grid(4);
+  column-gap: grid(3);
 
   // visibility (not display) keeps the line's space and also removes the
   // button from the tab order and accessibility tree
