@@ -16,10 +16,12 @@
       <div class="summary-controls">
         <div class="data-note">
           <p class="data-note-line">
-            Last complete year:
-            <span class="data-note-emphasis">{{
-              yearInfo.lastCompleteYear
-            }}</span>
+            <span
+              >Last complete year:
+              <span class="data-note-emphasis">{{
+                yearInfo.lastCompleteYear
+              }}</span></span
+            >
           </p>
           <p class="data-note-line">
             <svg
@@ -69,11 +71,15 @@
             class="data-note-line selection-note"
             [class.is-hidden]="!selectedFields?.length"
           >
-            Showing
-            <span class="selection-note-count"
-              >{{ selectedFields?.length }} of {{ fieldCount }}</span
+            <!-- One flex item, so the line's gap only separates the text
+                 from the button and the words keep normal spacing -->
+            <span
+              >Showing
+              <span class="selection-note-count"
+                >{{ selectedFields?.length }} of {{ fieldCount }}</span
+              >
+              fields</span
             >
-            fields
             <button
               type="button"
               class="show-all-button"
